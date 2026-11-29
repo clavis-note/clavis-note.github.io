@@ -8800,11 +8800,14 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
   <div class="closing">
   <div class="received">上記のとおり受領しました。</div>
   <div class="date">${esc(receiptDate)}</div>
-  <div class="issuer">
+  <div class="issuer${ofc.logo ? " has-logo" : ""}">
     ${barAssoc ? `<div class="assoc">${esc(barAssoc)}会員</div>` : ""}
     ${addr ? `<div class="addr">${esc(addr)}</div>` : ""}
-    ${ofc.name ? `<div class="office-name">${esc(ofc.name)}</div>` : ""}
-    <div class="name-row"><span class="rep">${esc(repLine)}</span>${isCopy ? "" : `<span class="stamp-guide">職印</span>`}</div>
+    <div class="sig">
+      ${ofc.logo ? `<img class="logo-mark" src="${ofc.logo}" alt="">` : ""}
+      ${ofc.name ? `<div class="office-name">${esc(ofc.name)}</div>` : ""}
+      <div class="name-row"><span class="rep">${esc(repLine)}</span>${isCopy ? "" : `<span class="stamp-guide">職印</span>`}</div>
+    </div>
     ${ofc.invoice_registration_number ? `<div class="regno">登録番号 ${esc(ofc.invoice_registration_number)}</div>` : ""}
     ${contact ? `<div class="contact">${esc(contact)}</div>` : ""}
   </div>
@@ -8899,17 +8902,29 @@ body { font-family: var(--gothic); background: #e9ecef; color: var(--ink); }
 .items tr.grand td.amt { font-size: var(--fs-grand, 24px); font-weight: 500; color: var(--blue-deep); }
 .received { margin-top: 28px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
 .date { margin-top: 8px; margin-bottom: 20px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
-.issuer { margin-top: auto; align-self: flex-end; width: 350px; max-width: 100%; position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 1px solid var(--frame-in); }
-.issuer .assoc { font-size: var(--fs-assoc, 13px); letter-spacing: 0.06em; color: var(--blue-deep); font-weight: 500; }
-.issuer .addr { font-size: var(--fs-addr, 13px); }
+/* 事務所ロゴ（任意）。紙の上で高さ12mm・幅22mmの枠に収める（--k で割るので A4横でも、品目が多くて縮むときも実寸は同じ）。
+   ・枠の中で右寄せ（object-position）なので、正方形でも横長でも文字との間隔は実寸 3mm で一定
+   ・職印と同じく position:absolute で行の高さを取らない＝ロゴの有無で1枚に入る行数は変わらない
+   ・ロゴの幅ぶん発行者欄を左へ広げるので、中の文字が使える幅は従来どおり 350px＝事務所名・氏名の折り返しも変わらない
+   ・未登録のときは .has-logo が付かず --logo-gap が 0 のまま＝従来どおりのレイアウト */
+.issuer { --logo-h: calc(12mm / var(--k)); --logo-w: calc(22mm / var(--k)); --logo-gap: 0px; }
+.issuer.has-logo { --logo-gap: calc(var(--logo-w) + (3mm / var(--k))); }
+.issuer { margin-top: auto; align-self: flex-end; width: calc(350px + var(--logo-gap)); max-width: 100%; position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 1px solid var(--frame-in); }
+.issuer .assoc { font-size: var(--fs-assoc, 13px); letter-spacing: 0.06em; color: var(--blue-deep); font-weight: 500; padding-left: var(--logo-gap); }
+.issuer .addr { font-size: var(--fs-addr, 13px); padding-left: var(--logo-gap); }
 .issuer { --stamp-size: calc(19mm / var(--k)); --stamp-gap: calc(var(--stamp-size) + 12px); }
+/* 事務所名＋氏名のまとまり。中の間隔は issuer の gap と同じにして、ロゴの有無で行の位置が動かないようにする */
+.issuer .sig { position: relative; display: flex; flex-direction: column; gap: 4px; padding-left: var(--logo-gap); }
+.issuer .logo-mark { position: absolute; left: 0; top: 50%; transform: translateY(-50%); height: var(--logo-h); width: var(--logo-w); object-fit: contain; object-position: right center; }
+/* 控はモノクロなのでロゴもグレースケールに揃える */
+.sheet.copy .issuer .logo-mark { filter: grayscale(1); }
 .issuer .office-name { font-size: var(--fs-office, 14px); font-weight: 600; margin-top: 8px; padding-right: var(--stamp-gap); }
 /* 職印の枠は氏名の右。見本どおり行の高さを取らずに重ねて置く（事務所名・氏名・登録番号は枠の手前で折り返す） */
 .issuer .name-row { position: relative; margin-top: 10px; padding-right: var(--stamp-gap); }
 .issuer .rep { font-family: var(--mincho); font-size: var(--fs-rep, 20px); font-weight: 600; letter-spacing: 0.08em; }
 .issuer .stamp-guide { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: var(--stamp-size); height: var(--stamp-size); border: 1px dashed var(--stamp); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--ink-mute); }
-.issuer .regno { font-family: var(--mono); font-size: var(--fs-regno, 12px); margin-top: 12px; padding-right: var(--stamp-gap); }
-.issuer .contact { font-size: var(--fs-contact, 11px); color: var(--ink-mute); margin-top: 2px; padding-right: var(--stamp-gap); }
+.issuer .regno { font-family: var(--mono); font-size: var(--fs-regno, 12px); margin-top: 12px; padding-right: var(--stamp-gap); padding-left: var(--logo-gap); }
+.issuer .contact { font-size: var(--fs-contact, 11px); color: var(--ink-mute); margin-top: 2px; padding-right: var(--stamp-gap); padding-left: var(--logo-gap); }
 body[data-mode="orig"] .sheet.copy { display: none; }
 body[data-mode="copy"] .sheet.orig { display: none; }
 .pair { display: contents; }
