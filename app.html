@@ -1254,7 +1254,8 @@ function calcMonths(s,e){ const a=new Date(s),b=e?new Date(e):new Date(); return
 function fmtMonths(m){ if(m<12) return `${m}ヶ月`; const y=Math.floor(m/12),r=m%12; const ym=r>0?`${y}年${r}ヶ月`:`${y}年`; return `${ym}（${m}ヶ月）`; }
 function initials(n){ if(!n) return "?"; const p=n.split(" "); return p.length>=2?p[0][0]+p[1][0]:n.slice(0,2); }
 function avColor(id){ return AVATAR_COLORS[parseInt((id||"C0").replace(/\D/g,"")||"0")%AVATAR_COLORS.length]; }
-const fmt = n => "¥"+n.toLocaleString();
+// 金額の表示（アプリ画面・見積書・請求書・領収証で共通）。マイナスは「-¥16,500」と円マークの前に付ける。桁区切りは日本式に固定
+const fmt = n => { const v = Number(n) || 0; return (v < 0 ? "-" : "") + "¥" + Math.abs(v).toLocaleString("ja-JP"); };
 
 // 履歴の表示用ソート：日付(YYYY-MM-DD文字列)の新しい順。保存配列は変更せず表示時のみ並べ替える。
 // 同日付は「新しく登録したものが上」を維持する。comm_log は先頭挿入・additional_requests は
@@ -8250,7 +8251,6 @@ function generateEstimate(p, cases, clients, office) {
     itemsHtml += `<tr class="empty-row"><td></td><td></td><td></td><td></td></tr>`;
   }
 
-  const fmtYen = n => "¥ " + n.toLocaleString();
 
   const fileName = buildDocFileName({
     dateRaw: p.estimate_date || new Date().toISOString().slice(0, 10),
@@ -8328,7 +8328,7 @@ body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho
       <div class="note">下記のとおりお見積り申し上げます。</div>
       <div class="amount-row">
         <span class="amount-label">お見積金額</span>
-        <span class="amount-value">${fmtYen(grandTotal)} -</span>
+        <span class="amount-value">${fmt(grandTotal)} -</span>
       </div>
       ${estValid ? `<div style="font-size:9.5pt; margin-top:3mm;">見積有効期限：${estValid}</div>` : ""}
     </div>
@@ -8362,7 +8362,7 @@ body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho
     <tfoot>
       <tr class="tfoot-total">
         <td colspan="3" class="tlabel">合　計</td>
-        <td class="tvalue right">${fmtYen(grandTotal)}</td>
+        <td class="tvalue right">${fmt(grandTotal)}</td>
       </tr>
     </tfoot>
   </table>
@@ -8461,7 +8461,6 @@ function generateInvoice(p, cases, clients, office) {
     itemsHtml += `<tr class="empty-row"><td></td>${hasOrigDate ? "<td></td>" : ""}<td></td><td></td><td></td></tr>`;
   }
 
-  const fmtYen = n => "¥ " + n.toLocaleString();
 
   const fileName = buildDocFileName({
     dateRaw: p.invoice_date || new Date().toISOString().slice(0, 10),
@@ -8555,14 +8554,14 @@ body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho
       <div class="amount-area">
       ${hasPaid ? `
       <div class="amount-row-multi">
-        <div class="amount-line"><span class="amount-label-sub">ご請求金額（当初）</span><span class="amount-value-sub">${fmtYen(grandTotal)}</span></div>
-        <div class="amount-line"><span class="amount-label-sub">既入金</span><span class="amount-value-sub">▲ ${fmtYen(paidTotal)}</span></div>
-        <div class="amount-line amount-line-total"><span class="amount-label">ご請求残額</span><span class="amount-value">${fmtYen(remainingTotal)} -</span></div>
+        <div class="amount-line"><span class="amount-label-sub">ご請求金額（当初）</span><span class="amount-value-sub">${fmt(grandTotal)}</span></div>
+        <div class="amount-line"><span class="amount-label-sub">既入金</span><span class="amount-value-sub">▲ ${fmt(paidTotal)}</span></div>
+        <div class="amount-line amount-line-total"><span class="amount-label">ご請求残額</span><span class="amount-value">${fmt(remainingTotal)} -</span></div>
       </div>
       ` : `
       <div class="amount-row">
         <span class="amount-label">ご請求金額</span>
-        <span class="amount-value">${fmtYen(grandTotal)} -</span>
+        <span class="amount-value">${fmt(grandTotal)} -</span>
       </div>
       `}
       ${dueDate ? `<div class="due-side"><div class="due-label">お支払期限</div><div class="due-value">${dueDate}</div></div>` : ""}
@@ -8600,7 +8599,7 @@ body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho
     <tfoot>
       <tr class="tfoot-total">
         <td colspan="${hasOrigDate?"4":"3"}" class="tlabel">合　計</td>
-        <td class="tvalue right">${fmtYen(grandTotal)}</td>
+        <td class="tvalue right">${fmt(grandTotal)}</td>
       </tr>
     </tfoot>
   </table>
@@ -8679,7 +8678,6 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
     partialItemName = fallback ? fallback + " に係る報酬" : "行政書士報酬";
   }
 
-  const fmtYen = n => "¥" + (Number(n) || 0).toLocaleString();
   const DASH = "—";
 
   // 明細行と下部の集計行
@@ -8706,16 +8704,16 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
     if (taxMode === "tax_excl") {
       const tax = calcTax(itemsTotal, "tax_excl");
       keiNote = "";
-      taxCell = fmtYen(tax);
+      taxCell = fmt(tax);
       taxNote = "適用税率10%";
       gokei = itemsTotal + tax;
     } else {
       keiNote = "税込";
-      taxCell = "(内) " + fmtYen(calcTax(itemsTotal, "tax_incl"));
+      taxCell = "(内) " + fmt(calcTax(itemsTotal, "tax_incl"));
       taxNote = "適用税率10%（内税）";
       gokei = itemsTotal;
     }
-    tatekaeCell = fmtYen(expBillable);
+    tatekaeCell = fmt(expBillable);
     const expNames = billableExps.map(e => e.name).filter(Boolean).join("、");
     tatekaeNote = expNames.length > 40 ? expNames.slice(0, 40) + "…" : expNames;
     sogokei = gokei + expBillable;
@@ -8732,9 +8730,9 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
       tatekaeNote = "";
     } else {
       keiNote = "税込";
-      taxCell = "(内) " + fmtYen(calcTax(receiptAmount, "tax_incl"));
+      taxCell = "(内) " + fmt(calcTax(receiptAmount, "tax_incl"));
       taxNote = "適用税率10%（内税）";
-      tatekaeCell = fmtYen(0);
+      tatekaeCell = fmt(0);
       tatekaeNote = "";
     }
   }
@@ -8767,18 +8765,18 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
   const honorific = resolveHonorific(p);
   const recipientBare = recipientName.replace(/\s*(様|御中)\s*$/, "");
   const bodyRows = rows.map(r =>
-    `<tr class="item"><td>${esc(r.name)}</td><td class="amt">${fmtYen(r.amount)}</td><td class="note">${esc(r.note)}</td></tr>`
+    `<tr class="item"><td>${esc(r.name)}</td><td class="amt">${fmt(r.amount)}</td><td class="note">${esc(r.note)}</td></tr>`
   ).join("")
     + `<tr class="item yohaku"><td colspan="3">以下余白</td></tr>`
     + `<tr class="spacer"><td colspan="3"></td></tr>`;
   const sumRow = (label, value, note, cls) =>
     `<tr class="sum ${cls || ""}"><td class="slabel">${label}</td><td class="amt">${value}</td><td class="note">${esc(note || "")}</td></tr>`;
   const sumRows =
-    sumRow("計", fmtYen(kei), keiNote, "first wide") +
+    sumRow("計", fmt(kei), keiNote, "first wide") +
     sumRow("消費税", taxCell, taxNote) +
-    sumRow("合計", fmtYen(gokei), "", "wide") +
+    sumRow("合計", fmt(gokei), "", "wide") +
     sumRow("立替金その他", tatekaeCell, tatekaeNote, "last") +
-    `<tr class="grand"><td class="slabel">総合計</td><td class="amt">${fmtYen(sogokei)}</td><td></td></tr>`;
+    `<tr class="grand"><td class="slabel">総合計</td><td class="amt">${fmt(sogokei)}</td><td></td></tr>`;
 
   const sheet = isCopy => `
 <div class="sheet ${isCopy ? "copy" : "orig"}"><div class="frame-out"><div class="frame-in">
@@ -8835,8 +8833,10 @@ function generateReceipt(p, cases, clients, office, paymentLogId) {
 body { font-family: var(--gothic); background: #e9ecef; color: var(--ink); }
 .page-wrap { padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
 /* A4（210mm × 297mm）。品目が多くて入りきらないときは、--z で全体を縮めて A4 1枚に収める（fitA4） */
-.sheet { --z: 1; width: calc(210mm / var(--z)); min-height: calc(297mm / var(--z)); padding: 36px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,0.12); zoom: calc(var(--fit, 1) * var(--z)); }
-.measuring .sheet { min-height: 0; }
+/* 倍率：--base はレイアウトの基本倍率（A4縦 1／A4横は A5 なので 148/210）、--z は品目が多いときの縮小率、--k はその積（印刷での実際の倍率） */
+.sheet { --z: 1; --base: 1; --k: calc(var(--base) * var(--z)); width: calc(210mm / var(--z)); min-height: calc(297mm / var(--z)); padding: 36px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,0.12); zoom: calc(var(--fit, 1) * var(--k)); }
+/* 測るときは等倍（--base も 1）。縮める倍率はレイアウトによらず同じ計算で決まる */
+.measuring .sheet { min-height: 0; --base: 1 !important; }
 /* 受領文・日付・発行者欄はひとかたまり。1枚に収まるときは発行者欄を用紙の下端へ寄せる */
 .closing { flex: 1; display: flex; flex-direction: column; }
 /* 85% まで縮めても入らないときは等倍のまま 2 ページ目へ流す（.multi-page）。
@@ -8867,8 +8867,8 @@ body { font-family: var(--gothic); background: #e9ecef; color: var(--ink); }
 .ornament { display: flex; align-items: center; gap: 10px; }
 .ornament .line { width: 72px; height: 1px; background: var(--blue); }
 .ornament .diamond { width: 7px; height: 7px; background: var(--blue); transform: rotate(45deg); }
-.recipient { margin-top: 32px; min-width: 340px; max-width: 100%; align-self: flex-start; padding-bottom: 10px; border-bottom: 2px solid var(--blue); font-size: 23px; letter-spacing: 0.04em; }
-.recipient .hon { font-size: 17px; margin-left: 6px; }
+.recipient { margin-top: 32px; min-width: 340px; max-width: 100%; align-self: flex-start; padding-bottom: 10px; border-bottom: 2px solid var(--blue); font-size: var(--fs-recipient, 23px); letter-spacing: 0.04em; }
+.recipient .hon { font-size: var(--fs-hon, 17px); margin-left: 6px; }
 /* 表：縦線なし。上下を青の線で締める。背景が抜けても線だけで読めるよう、見出しの下にも線を引く */
 .items { margin-top: 28px; width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 1px solid var(--blue); border-bottom: 1px solid var(--blue); }
 .items col.c-amt { width: 140px; }
@@ -8879,37 +8879,67 @@ body { font-family: var(--gothic); background: #e9ecef; color: var(--ink); }
 .items th.amt, .items td.amt { text-align: right; }
 .items th.note, .items td.note { padding-left: 24px; padding-right: 16px; }
 .items td.amt { font-family: var(--mono); white-space: nowrap; }
-.items td.note { font-size: 12px; color: var(--ink-sub); overflow-wrap: anywhere; }
-.items tr.item td { padding-top: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); font-size: 15px; }
-.items tr.item td.note { font-size: 12px; }
+.items td.note { font-size: var(--fs-note, 12px); color: var(--ink-sub); overflow-wrap: anywhere; }
+/* 本文の字と行の上下の余白は、デザイン見本の約 87%（1 枚に入る品目の行数を増やすため） */
+.items tr.item td { padding-top: var(--pad-item, 11px); padding-bottom: var(--pad-item, 11px); border-bottom: 1px solid var(--rule); font-size: var(--fs-body, 13px); }
+.items tr.item td.note { font-size: var(--fs-note, 12px); }
 .items tr.item td:first-child { overflow-wrap: anywhere; padding-right: 8px; }
-.items tr.yohaku td { font-size: 13px; color: var(--ink-mute); letter-spacing: 0.1em; }
-.items tr.spacer td { height: 30px; border-bottom: 1px solid var(--frame-out); }
+.items tr.yohaku td { font-size: var(--fs-yohaku, 11.5px); color: var(--ink-mute); letter-spacing: 0.1em; }
+.items tr.spacer td { height: var(--h-spacer, 26px); border-bottom: 1px solid var(--frame-out); }
 /* 入りきらないときは、まず「以下余白」の下の空行を詰める（区切りの線は残す） */
 .compact .items tr.spacer td { height: 0; padding: 0; }
-.items tr.sum td { padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
-.items tr.sum td.note { font-size: 12px; }
-.items tr.sum.first td { padding-top: 10px; }
-.items tr.sum.last td { padding-bottom: 12px; }
+.items tr.sum td { padding-top: var(--pad-sum, 5px); padding-bottom: var(--pad-sum, 5px); font-size: var(--fs-sum, 12.5px); }
+.items tr.sum td.note { font-size: var(--fs-note, 12px); }
+.items tr.sum.first td { padding-top: var(--pad-sum-first, 9px); }
+.items tr.sum.last td { padding-bottom: var(--pad-sum-last, 10px); }
 .items td.slabel { text-align: right; padding-right: 32px; color: var(--ink-sub); letter-spacing: 0.1em; }
 .items tr.wide td.slabel { letter-spacing: 0.3em; }
-.items tr.grand td { background: var(--wash); border-top: 1px solid var(--blue); padding-top: 16px; padding-bottom: 14px; }
+.items tr.grand td { background: var(--wash); border-top: 1px solid var(--blue); padding-top: var(--pad-grand-top, 14px); padding-bottom: var(--pad-grand-bottom, 12px); }
 .items tr.grand td.slabel { font-family: var(--mincho); font-size: 17px; font-weight: 700; letter-spacing: 0.3em; color: var(--ink); }
-.items tr.grand td.amt { font-size: 27px; font-weight: 500; color: var(--blue-deep); }
+.items tr.grand td.amt { font-size: var(--fs-grand, 24px); font-weight: 500; color: var(--blue-deep); }
 .received { margin-top: 28px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
 .date { margin-top: 8px; margin-bottom: 20px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
 .issuer { margin-top: auto; align-self: flex-end; width: 350px; max-width: 100%; position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 1px solid var(--frame-in); }
-.issuer .assoc { font-size: 13px; letter-spacing: 0.06em; color: var(--blue-deep); font-weight: 500; }
-.issuer .addr { font-size: 13px; }
-.issuer .office-name { font-size: 16px; font-weight: 600; margin-top: 8px; padding-right: 84px; }
+.issuer .assoc { font-size: var(--fs-assoc, 13px); letter-spacing: 0.06em; color: var(--blue-deep); font-weight: 500; }
+.issuer .addr { font-size: var(--fs-addr, 13px); }
+.issuer { --stamp-size: calc(19mm / var(--k)); --stamp-gap: calc(var(--stamp-size) + 12px); }
+.issuer .office-name { font-size: var(--fs-office, 14px); font-weight: 600; margin-top: 8px; padding-right: var(--stamp-gap); }
 /* 職印の枠は氏名の右。見本どおり行の高さを取らずに重ねて置く（事務所名・氏名・登録番号は枠の手前で折り返す） */
-.issuer .name-row { position: relative; margin-top: 10px; padding-right: 84px; }
-.issuer .rep { font-family: var(--mincho); font-size: 20px; font-weight: 600; letter-spacing: 0.08em; }
-.issuer .stamp-guide { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 72px; height: 72px; border: 1px dashed var(--stamp); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--ink-mute); }
-.issuer .regno { font-family: var(--mono); font-size: 12px; margin-top: 12px; padding-right: 84px; }
-.issuer .contact { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+.issuer .name-row { position: relative; margin-top: 10px; padding-right: var(--stamp-gap); }
+.issuer .rep { font-family: var(--mincho); font-size: var(--fs-rep, 20px); font-weight: 600; letter-spacing: 0.08em; }
+.issuer .stamp-guide { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: var(--stamp-size); height: var(--stamp-size); border: 1px dashed var(--stamp); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--ink-mute); }
+.issuer .regno { font-family: var(--mono); font-size: var(--fs-regno, 12px); margin-top: 12px; padding-right: var(--stamp-gap); }
+.issuer .contact { font-size: var(--fs-contact, 11px); color: var(--ink-mute); margin-top: 2px; padding-right: var(--stamp-gap); }
 body[data-mode="orig"] .sheet.copy { display: none; }
 body[data-mode="copy"] .sheet.orig { display: none; }
+.pair { display: contents; }
+/* シートは縮ませも引き伸ばしもしない（測るときに幅が変わると折り返しが変わり、高さを読み違えるため） */
+body[data-layout="landscape"] .pair > .sheet { flex: none; }
+body[data-layout="landscape"] .pair { display: flex; align-items: flex-start; justify-content: space-between; position: relative; width: 297mm; height: 210mm; background: #fff; box-shadow: 0 2px 12px rgba(0,0,0,0.12); zoom: var(--fit, 1); }
+body[data-layout="landscape"] .pair::after { content: ""; position: absolute; left: 50%; top: 0; bottom: 0; border-left: 1px dashed #9aa3b2; }
+body[data-layout="landscape"] .sheet { --base: 0.7048; zoom: var(--k); box-shadow: none; }
+/* A4横は字の大きさを別に持つ。紙に印刷したときの実寸で決め、シートの中の px に直す（px = pt × 96/72 ÷ 0.7048） */
+body[data-layout="landscape"] .sheet {
+  --fs-body: 15.13px;      /* 品目・金額 8pt */
+  --fs-sum: 14.19px;       /* 計〜立替金その他 7.5pt */
+  --fs-grand: 26.48px;     /* 総合計の数字 14pt */
+  --fs-recipient: 22.70px; /* 宛名 12pt */
+  --fs-hon: 17.03px;       /* 様 9pt */
+  --fs-rep: 20.81px;       /* 氏名 11pt */
+  --fs-office: 16.08px;    /* 事務所名 8.5pt */
+  --fs-note: 13.24px;      /* 備考 7pt */
+  --fs-addr: 13.24px;      /* 住所 7pt */
+  --fs-assoc: 13.24px;     /* 所属会 7pt */
+  --fs-regno: 13.24px;     /* 登録番号 7pt */
+  --fs-yohaku: 13.24px;    /* 以下余白 7pt */
+  --fs-contact: 12.30px;   /* 電話・メール 6.5pt */
+  /* 行の上下の余白は字に合わせる（A4縦の値 × 字の比率） */
+  --pad-item: 13px; --pad-sum: 6px; --pad-sum-first: 10px; --pad-sum-last: 11px;
+  --pad-grand-top: 15px; --pad-grand-bottom: 13px; --h-spacer: 30px;
+}
+/* A4横は必ず正副を並べるので、「正本のみ／控のみ」の指定は効かせない */
+body[data-layout="landscape"] .sheet.orig, body[data-layout="landscape"] .sheet.copy { display: flex; }
+body[data-layout="landscape"] .mode-row { display: none; }
 .print-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px 4px; font-family: var(--gothic); }
 .print-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; font-size: 13px; }
 .print-row label { cursor: pointer; white-space: nowrap; }
@@ -8919,32 +8949,40 @@ body[data-mode="copy"] .sheet.orig { display: none; }
 @media print {
   body { background: #fff; }
   .page-wrap { padding: 0; gap: 0; display: block; }
-  .sheet { zoom: var(--z); width: calc(210mm / var(--z)); min-height: calc(296mm / var(--z)); box-shadow: none; }
+  .sheet { zoom: var(--k); width: calc(210mm / var(--z)); min-height: calc(296mm / var(--z)); box-shadow: none; }
   .sheet.copy { break-before: page; page-break-before: always; }
   body[data-mode="copy"] .sheet.copy { break-before: auto; page-break-before: auto; }
+  body[data-layout="landscape"] .pair { zoom: 1; box-shadow: none; break-inside: avoid; page-break-inside: avoid; }
+  body[data-layout="landscape"] .sheet { min-height: calc(297mm / var(--z)); }
+  body[data-layout="landscape"] .sheet.copy { break-before: auto; page-break-before: auto; }
   .no-print { display: none !important; }
-  @page { size: A4; margin: 0; }
 }
 </style>
+<style id="page-style">@page { size: A4 portrait; margin: 0; }</style>
 </head>
-<body data-mode="both">
+<body data-mode="both" data-layout="portrait">
 <div class="print-bar no-print">
   <div class="print-row">
+    <label><input type="radio" name="layout" value="portrait" checked onchange="setLayout(this.value, true)"> A4縦・2枚（正本／控）</label>
+    <label><input type="radio" name="layout" value="landscape" onchange="setLayout(this.value, true)"> A4横・1枚に正副</label>
+    <button class="print-btn" onclick="printReceipt()">印刷 / PDF保存</button>
+  </div>
+  <div class="print-row mode-row">
     <label><input type="radio" name="mode" value="both" checked onchange="setMode(this.value)"> 正本＋控</label>
     <label><input type="radio" name="mode" value="orig" onchange="setMode(this.value)"> 正本のみ</label>
     <label><input type="radio" name="mode" value="copy" onchange="setMode(this.value)"> 控のみ</label>
-    <button class="print-btn" onclick="printReceipt()">印刷 / PDF保存</button>
   </div>
   <ul class="print-notes">
+    <li class="warn" id="layout-note" hidden>品目が多くA5に収まらないため、A4縦（2枚）で表示しています</li>
     ${barAssoc ? "" : `<li class="warn">事務所設定で所属会を登録してください（未登録のため「○○行政書士会会員」の行を省略しています）</li>`}
     <li>PDFで交付する場合は、職印に代えて電子署名を付し、相手方の承諾を得てください。</li>
     <li>控はPDFで保存してください（あとからデータを修正すると、再出力の内容も変わります）。</li>
   </ul>
 </div>
-<div class="page-wrap">
+<div class="page-wrap"><div class="pair">
 ${sheet(false)}
 ${sheet(true)}
-</div>
+</div></div>
 <script>
 var TITLES = { both: ${JSON.stringify(fileName)}, orig: ${JSON.stringify(fileName)}, copy: ${JSON.stringify(fileNameCopy)} };
 function setMode(m) { document.body.setAttribute("data-mode", m); document.title = TITLES[m] || TITLES.both; }
@@ -8955,17 +8993,22 @@ function printReceipt() {
 }
 // 画面が A4 より狭いとき（スマホ）は、レイアウトを保ったまま縮小して表示する（印刷には影響しない）
 function fitSheets() {
-  var w = document.documentElement.clientWidth - 16, a4 = 794;
-  document.documentElement.style.setProperty("--fit", w < a4 ? (w / a4).toFixed(3) : "1");
+  var w = document.documentElement.clientWidth - 16;
+  var full = document.body.getAttribute("data-layout") === "landscape" ? 1123 : 794; // A4横 297mm / A4縦 210mm
+  document.documentElement.style.setProperty("--fit", w < full ? (w / full).toFixed(3) : "1");
 }
 // 中身の高さが A4 を超える正本・控を 1 枚に収める。順番は
 //   ① 「以下余白」の下の空行を詰める（.compact）
 //   ② それでも入らなければ、レイアウトを変えずに全体を縮める（下限 80%。それより小さいと字が読みにくい）
 //   ③ 80% でも入らないときだけ、縮めずに 2 ページ目へ流す（.multi-page）
 // 狙いは「金額は 1 枚目、職印は 2 枚目」になる領収証をできるだけ減らすこと。
+// A4横（A5 を 2 つ並べる）では字の大きさを別に持ち、② の下限を 95% にして、③ の代わりに A4縦へ切り替える。
+// 戻り値：A4横で 1 枚に収まらなかったら false
 function fitA4() {
-  var A4 = 1120; // 297mm ≒ 1122.5px から少し余裕をみる
-  var MIN_Z = 0.80;
+  var A4 = 1120; // 297mm ≒ 1122.5px から少し余裕をみる（A5 も同じ比率なので、等倍で測れば同じ判定でよい）
+  var landscape = document.body.getAttribute("data-layout") === "landscape";
+  var MIN_Z = landscape ? 0.95 : 0.80;
+  var allFit = true;
   var root = document.documentElement, prevMode = document.body.getAttribute("data-mode");
   document.body.setAttribute("data-mode", "both");
   root.style.setProperty("--fit", "1"); // スマホの縮小表示を外して実寸で測る
@@ -8991,17 +9034,40 @@ function fitA4() {
         if (atFloor) break;
         z = z * (A4 - 1) / shown;
       }
-      // ③ 80% でも入らない：等倍に戻して 2 ページ目へ（空行は詰めたまま）
-      if (!fits) { s.style.setProperty("--z", "1"); s.classList.add("multi-page"); }
+      // ③ 下限でも入らない。A4縦：等倍に戻して 2 ページ目へ（空行は詰めたまま）／A4横：呼び出し側で A4縦へ切り替える
+      if (!fits) { allFit = false; s.style.setProperty("--z", "1"); if (!landscape) s.classList.add("multi-page"); }
     }
   });
   root.classList.remove("measuring");
   document.body.setAttribute("data-mode", prevMode);
   fitSheets();
+  return !landscape || allFit;
 }
-fitSheets(); window.addEventListener("resize", fitSheets);
-if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitA4); else fitA4();
-fitA4();
+// 印刷レイアウトの切替。選んだものはブラウザに覚えておく（save）。A4横で A5 に収まらないときは、この領収証だけ A4縦にする
+var LAYOUT_KEY = "clavis_receipt_layout";
+var wantedLayout = "portrait"; // 選ばれているレイアウト（A5 に収まらず A4縦で表示しているときも、ここは A4横のまま）
+function applyLayout(l) {
+  document.body.setAttribute("data-layout", l);
+  document.getElementById("page-style").textContent = "@page { size: A4 " + (l === "landscape" ? "landscape" : "portrait") + "; margin: 0; }";
+  [].forEach.call(document.querySelectorAll('input[name="layout"]'), function (r) { r.checked = (r.value === l); });
+}
+function setLayout(l, save) {
+  if (l !== "landscape") l = "portrait";
+  wantedLayout = l;
+  if (save) { try { localStorage.setItem(LAYOUT_KEY, l); } catch (e) {} }
+  document.getElementById("layout-note").hidden = true;
+  applyLayout(l);
+  if (!fitA4()) {
+    applyLayout("portrait");
+    fitA4();
+    document.getElementById("layout-note").hidden = false;
+  }
+}
+function savedLayout() { try { return localStorage.getItem(LAYOUT_KEY) || "portrait"; } catch (e) { return "portrait"; } }
+window.addEventListener("resize", fitSheets);
+setLayout(savedLayout(), false);
+// 書体を読み終えたら測り直す（A4縦に切り替えた領収証も、選ばれているレイアウトから判定し直す）
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(function () { setLayout(wantedLayout, false); });
 <\/script>${"" /* app.html 自体のインライン script を閉じないよう、閉じタグはバックスラッシュでエスケープしている */}
 </body>
 </html>`;
