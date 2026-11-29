@@ -1056,7 +1056,7 @@ function migrateData(saved){
     return c;
   });
   // v9: office settings
-  if(!saved.office) saved.office = { name:"", representative:"", phone:"", email:"", logo:LOGO_B64, stamp:STAMP_B64, bank_lines:[] };
+  if(!saved.office) saved.office = { name:"", representative:"", bar_association:"", phone:"", email:"", logo:LOGO_B64, stamp:STAMP_B64, bank_lines:[] };
   if(saved.office && saved.office.postal===undefined) { saved.office.postal=""; saved.office.address1=""; saved.office.address2=""; }
   if(saved.office && !saved.office.bank_lines) saved.office.bank_lines = [];
   // v10: credential management
@@ -1219,7 +1219,7 @@ function getInitialData(){
     templates: JSON.parse(JSON.stringify(DEFAULT_TEMPLATES)),
     docTypes: JSON.parse(JSON.stringify(DEFAULT_DOC_TYPES)),
     links: DEFAULT_LINKS,
-    office: { name:"", representative:"", phone:"", email:"", logo:LOGO_B64, stamp:STAMP_B64, bank_lines:[], postal:"", address1:"", address2:"" },
+    office: { name:"", representative:"", bar_association:"", phone:"", email:"", logo:LOGO_B64, stamp:STAMP_B64, bank_lines:[], postal:"", address1:"", address2:"" },
     version: 7,
   };
 }
@@ -8627,138 +8627,382 @@ body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho
   }
 }
 
+// 領収証（日行連「領収証の基本様式に関する規則」様式第1号に準拠）
+// 行政書士法施行規則第10条：正副二通を作成し、正本に記名・職印を押して交付、副本は5年保存。
+// ・発行の単位（請求単位＝入金合計／入金単位＝その1件）と金額の決まり方は従来どおり。見た目だけを様式に載せ替える。
+// ・全額受領なら請求の品目を並べ、立替金は「立替金その他」へ。一部受領なら件名1行＋入金額。
+//   一部受領で立替金のある請求は、入金のうち立替金がいくらかを決められないため、消費税・立替金その他は「—」にして請求書を参照させる。
+// ・職印は「押して」が条文の文言。印影画像は印字せず、預り証と同じ破線のガイド枠だけを出す（控には出さない）。
 function generateReceipt(p, cases, clients, office, paymentLogId) {
   const ofc = office || {};
-  const cs = p.case_ids.map(id => cases.find(x => x.case_id === id)).filter(Boolean);
+  const esc = escapeHtml;
+  const history = p.payments_history || [];
+  const cs = (p.case_ids || []).map(id => (cases || []).find(x => x.case_id === id)).filter(Boolean);
+  const todayRaw = new Date().toISOString().slice(0, 10);
 
-  // 個別入金 or 全入金合計
+  // 個別入金 or 全入金合計（従来ロジック）
   let receiptAmount, receiptDateRaw, receiptIdSuffix;
   if (paymentLogId) {
-    const log = (p.payments_history || []).find(h => h.id === paymentLogId);
+    const log = history.find(h => h.id === paymentLogId);
     if (!log) { alert("該当の入金が見つかりません。"); return; }
-    receiptAmount = log.amount;
-    receiptDateRaw = log.date || new Date().toISOString().slice(0, 10);
+    receiptAmount = Number(log.amount) || 0;
+    receiptDateRaw = log.date || todayRaw;
     receiptIdSuffix = "-" + paymentLogId;
   } else {
-    receiptAmount = (p.payments_history || []).reduce((s, h) => s + h.amount, 0);
+    receiptAmount = history.reduce((s, h) => s + (Number(h.amount) || 0), 0);
     if (receiptAmount <= 0) { alert("入金履歴がありません。"); return; }
-    const lastPayDate = (p.payments_history || []).filter(h => h.date).sort((a, b) => b.date.localeCompare(a.date))[0];
-    receiptDateRaw = lastPayDate ? lastPayDate.date : new Date().toISOString().slice(0, 10);
+    const lastPayDate = history.filter(h => h.date).sort((a, b) => b.date.localeCompare(a.date))[0];
+    receiptDateRaw = lastPayDate ? lastPayDate.date : todayRaw;
     receiptIdSuffix = "";
   }
-  const paid = receiptAmount;
 
-  const recipientName = resolveBillName(p, clients, cases);
-  let subject;
+  // 請求の内訳（請求書と同じ計算。改修前の古いデータで欠けている値は 0／数量1 とみなす）
+  const taxMode = p.tax_mode || "tax_incl";
+  const rawItems = Array.isArray(p.items) ? p.items : [];
+  const qtyOf = i => (i.quantity == null || i.quantity === "") ? 1 : (Number(i.quantity) || 0);
+  const itemsTotal = rawItems.reduce((s, i) => s + (Number(i.unit_price) || 0) * qtyOf(i), 0);
+  const billableExps = (Array.isArray(p.expenses) ? p.expenses : []).filter(e => e && e.billable);
+  const expBillable = billableExps.reduce((s, e) => s + (Number(e.amount) || 0), 0);
+  const grandTotal = calcTaxedTotal(itemsTotal, taxMode) + expBillable;
+  const isFull = rawItems.length > 0 && receiptAmount === grandTotal;
+
+  const recipientName = resolveBillName(p, clients || [], cases || []);
+  // 一部形式の項目欄：件名があればそのまま、なければ案件の名前で代用して「{名前} に係る報酬」
+  let partialItemName;
   if (p.subject && p.subject.trim()) {
-    subject = p.subject.trim();
+    partialItemName = p.subject.trim();
   } else {
     const names = cs.map(caseSubjectName).filter(Boolean);
-    if (names.length === 0) subject = "";
-    else if (names.length <= 2) subject = names.join("、");
-    else subject = names[0] + " 他" + (names.length - 1) + "名";
+    let fallback = "";
+    if (names.length === 1 || names.length === 2) fallback = names.join("、");
+    else if (names.length > 2) fallback = names[0] + " 他" + (names.length - 1) + "名";
+    partialItemName = fallback ? fallback + " に係る報酬" : "行政書士報酬";
   }
 
-  const receiptDate = new Date(receiptDateRaw).toLocaleDateString("ja-JP", { year: "numeric", month: "long", day: "numeric" });
+  const fmtYen = n => "¥" + (Number(n) || 0).toLocaleString();
+  const DASH = "—";
 
-  // 領収番号 = R + 請求書番号 or payment_id (+ 個別ID)
+  // 明細行と下部の集計行
+  let rows, kei, keiNote, taxCell, taxNote, gokei, tatekaeCell, tatekaeNote, sogokei;
+  if (isFull) {
+    rows = rawItems.map(item => {
+      const name = String(item.name || "");
+      const qty = qtyOf(item);
+      const unit = Number(item.unit_price) || 0;
+      return {
+        name: (item.applicant && !name.includes(item.applicant)) ? item.applicant + " ／ " + name : name,
+        amount: unit * qty,
+        note: qty !== 1 ? `${unit.toLocaleString()}円 × ${qty}` : "",
+        origDate: item.original_date || "",
+      };
+    });
+    rows.sort((a, b) => {
+      if (!a.origDate && !b.origDate) return 0;
+      if (!a.origDate) return 1;
+      if (!b.origDate) return -1;
+      return a.origDate.localeCompare(b.origDate);
+    });
+    kei = itemsTotal;
+    if (taxMode === "tax_excl") {
+      const tax = calcTax(itemsTotal, "tax_excl");
+      keiNote = "";
+      taxCell = fmtYen(tax);
+      taxNote = "適用税率10%";
+      gokei = itemsTotal + tax;
+    } else {
+      keiNote = "税込";
+      taxCell = "(内) " + fmtYen(calcTax(itemsTotal, "tax_incl"));
+      taxNote = "適用税率10%（内税）";
+      gokei = itemsTotal;
+    }
+    tatekaeCell = fmtYen(expBillable);
+    const expNames = billableExps.map(e => e.name).filter(Boolean).join("、");
+    tatekaeNote = expNames.length > 40 ? expNames.slice(0, 40) + "…" : expNames;
+    sogokei = gokei + expBillable;
+  } else {
+    rows = [{ name: partialItemName, amount: receiptAmount, note: "" }];
+    kei = receiptAmount;
+    gokei = receiptAmount;
+    sogokei = receiptAmount;
+    if (expBillable > 0) {
+      keiNote = "";
+      taxCell = DASH;
+      taxNote = p.invoice_number ? `内訳は請求書 ${p.invoice_number} のとおり` : "内訳は請求書のとおり";
+      tatekaeCell = DASH;
+      tatekaeNote = "";
+    } else {
+      keiNote = "税込";
+      taxCell = "(内) " + fmtYen(calcTax(receiptAmount, "tax_incl"));
+      taxNote = "適用税率10%（内税）";
+      tatekaeCell = fmtYen(0);
+      tatekaeNote = "";
+    }
+  }
+
+  // 受領日（和暦）
+  const toWareki = raw => {
+    const d = new Date(raw);
+    if (isNaN(d.getTime())) return "";
+    return d.toLocaleDateString("ja-JP-u-ca-japanese", { era: "long", year: "numeric", month: "long", day: "numeric" });
+  };
+  const receiptDate = toWareki(receiptDateRaw);
+
+  // 領収番号 = R + 請求書番号 or payment_id (+ 個別ID)。様式にはないが控との突合に使う
   const receiptNumber = "R-" + (p.invoice_number || p.payment_id || "") + receiptIdSuffix;
 
+  // 発行者
+  const barAssoc = String(ofc.bar_association || "").trim();
+  const rep = String(ofc.representative || "").trim();
+  const repLine = /^行政書士/.test(rep) ? rep : (rep ? "行政書士　" + rep : "行政書士");
+  const addr = [ofc.postal ? "〒" + ofc.postal : "", ofc.address1 || "", ofc.address2 || ""]
+    .map(s => String(s).trim()).filter(Boolean).join(" ");
+  const contact = [ofc.phone ? "TEL " + ofc.phone : "", ofc.email || ""].filter(Boolean).join("　");
 
-  const fmtYen = n => "¥ " + n.toLocaleString();
+  const fileNameBase = { dateRaw: receiptDateRaw, billName: displayBillTo(p, clients || [], cases || []), amount: receiptAmount, officeName: ofc.name };
+  const fileName = buildDocFileName({ ...fileNameBase, docType: "領収証" });
+  const fileNameCopy = buildDocFileName({ ...fileNameBase, docType: "領収証控" });
 
-  const fileName = buildDocFileName({
-    dateRaw: receiptDateRaw,
-    billName: displayBillTo(p, clients, cases),
-    amount: paid,
-    docType: "領収書",
-    officeName: ofc.name,
-  });
+  // 見た目はめっちが選んだデザイン「B′」（青の細い二重枠・菱形の飾り・縦線なしの表）。
+  // 項目の有無と並び順は様式第1号のまま。色は下の CSS 変数にまとめてある。
+  const honorific = resolveHonorific(p);
+  const recipientBare = recipientName.replace(/\s*(様|御中)\s*$/, "");
+  const bodyRows = rows.map(r =>
+    `<tr class="item"><td>${esc(r.name)}</td><td class="amt">${fmtYen(r.amount)}</td><td class="note">${esc(r.note)}</td></tr>`
+  ).join("")
+    + `<tr class="item yohaku"><td colspan="3">以下余白</td></tr>`
+    + `<tr class="spacer"><td colspan="3"></td></tr>`;
+  const sumRow = (label, value, note, cls) =>
+    `<tr class="sum ${cls || ""}"><td class="slabel">${label}</td><td class="amt">${value}</td><td class="note">${esc(note || "")}</td></tr>`;
+  const sumRows =
+    sumRow("計", fmtYen(kei), keiNote, "first wide") +
+    sumRow("消費税", taxCell, taxNote) +
+    sumRow("合計", fmtYen(gokei), "", "wide") +
+    sumRow("立替金その他", tatekaeCell, tatekaeNote, "last") +
+    `<tr class="grand"><td class="slabel">総合計</td><td class="amt">${fmtYen(sogokei)}</td><td></td></tr>`;
+
+  const sheet = isCopy => `
+<div class="sheet ${isCopy ? "copy" : "orig"}"><div class="frame-out"><div class="frame-in">
+  <div class="top">
+    <div class="receipt-no">No. ${esc(receiptNumber)}</div>
+    <div class="top-right">
+      ${isCopy ? `<div class="copy-mark">控</div>` : ""}
+      <div class="tax-free">印紙税法第5条 別表第1、17号の規定により非課税</div>
+    </div>
+  </div>
+  <div class="title-block">
+    <div class="title-wrap"><h1 class="title">領収証</h1>${isCopy ? `<span class="title-copy">（控）</span>` : ""}</div>
+    <div class="ornament" aria-hidden="true"><span class="line"></span><span class="diamond"></span><span class="line"></span></div>
+  </div>
+  <div class="recipient">${esc(recipientBare)}${honorific ? `<span class="hon">${esc(honorific)}</span>` : ""}</div>
+  <table class="items">
+    <colgroup><col><col class="c-amt"><col class="c-note"></colgroup>
+    <thead><tr><th>項目</th><th class="amt">報酬額</th><th class="note">備考</th></tr></thead>
+    <tbody>${bodyRows}${sumRows}</tbody>
+  </table>
+  <div class="closing">
+  <div class="received">上記のとおり受領しました。</div>
+  <div class="date">${esc(receiptDate)}</div>
+  <div class="issuer">
+    ${barAssoc ? `<div class="assoc">${esc(barAssoc)}会員</div>` : ""}
+    ${addr ? `<div class="addr">${esc(addr)}</div>` : ""}
+    ${ofc.name ? `<div class="office-name">${esc(ofc.name)}</div>` : ""}
+    <div class="name-row"><span class="rep">${esc(repLine)}</span>${isCopy ? "" : `<span class="stamp-guide">職印</span>`}</div>
+    ${ofc.invoice_registration_number ? `<div class="regno">登録番号 ${esc(ofc.invoice_registration_number)}</div>` : ""}
+    ${contact ? `<div class="contact">${esc(contact)}</div>` : ""}
+  </div>
+  </div>
+</div></div></div>`;
 
   const fullHtml = `<!DOCTYPE html>
 <html lang="ja">
 <head>
 <meta charset="UTF-8">
-<title>${fileName}</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>${esc(fileName)}</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Shippori+Mincho:wght@500;600;700&family=Noto+Sans+JP:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
 <style>
-* { box-sizing: border-box; margin: 0; padding: 0; }
-body { font-family: "Yu Mincho", "游明朝", "Hiragino Mincho ProN", "MS Mincho", serif; background: #eee; }
-.page-wrap { padding: 20px; display: flex; flex-direction: column; align-items: center; gap: 12px; }
-.receipt { background: #fff; width: 210mm; padding: 14mm 14mm 12mm; position: relative; box-shadow: 0 2px 12px rgba(0,0,0,0.12); }
-.meta-top { text-align: right; font-size: 10.5pt; margin-bottom: 5mm; line-height: 1.8; }
-.title { text-align: center; font-size: 26pt; font-weight: bold; letter-spacing: 0.35em; margin-bottom: 7mm; }
-.body-header { display: flex; justify-content: space-between; margin-bottom: 6mm; gap: 8mm; }
-.recipient { flex: 1; }
-.recipient .company { font-size: 15pt; font-weight: bold; border-bottom: 2px solid #000; padding-bottom: 1.5mm; margin-bottom: 5mm; display: inline-block; }
-.amount-box { border: 2px solid #000; padding: 5mm 10mm; margin-bottom: 5mm; text-align: center; }
-.amount-box .amount-label { font-size: 12pt; font-weight: bold; margin-bottom: 2mm; }
-.amount-box .amount-value { font-size: 20pt; font-weight: bold; letter-spacing: 0.1em; }
-.tadashi { font-size: 11pt; margin-bottom: 3mm; line-height: 1.8; }
-.tadashi .underline { border-bottom: 1px solid #000; padding-bottom: 1mm; display: inline; }
-.note-line { font-size: 10pt; margin-bottom: 4mm; }
-.issuer { width: 70mm; font-size: 9.5pt; line-height: 1.7; }
-.issuer .office-name { font-size: 12pt; font-weight: bold; margin-bottom: 3mm; display: flex; align-items: center; gap: 6px; }
-.issuer .name-wrap { position: relative; display: block; margin-bottom: 1mm; min-height: 24px; }
-.issuer .name-line { font-size: 11pt; font-weight: bold; }
-.issuer .stamp-box { position: absolute; top: -8mm; left: 30mm; width: 21mm; height: 21mm; border: none; object-fit: contain; opacity: 0.85; }
-.issuer .address-block { font-size: 9pt; line-height: 1.65; color: #111; margin-top: 2mm; }
-.proviso { font-size: 9.5pt; margin-top: 8mm; padding-top: 5mm; border-top: 1px solid #ccc; line-height: 1.8; }
+:root {
+  --ink: #1a1d24; --ink-sub: #4a4f5a; --ink-mute: #5c626e; --ink-meta: #3d4a5c;
+  --blue: #185fa5; --blue-deep: #134c85; --frame-out: #7fa6cf; --frame-in: #d5e3f2;
+  --band: #e6f1fb; --wash: #f2f7fc; --rule: #e3e9f0; --stamp: #9aa3b2;
+  --mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", serif;
+  --gothic: "Noto Sans JP", "Yu Gothic", "Hiragino Sans", sans-serif;
+  --mono: "JetBrains Mono", monospace;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+body { font-family: var(--gothic); background: #e9ecef; color: var(--ink); }
+.page-wrap { padding: 20px 8px; display: flex; flex-direction: column; align-items: center; gap: 20px; }
+/* A4（210mm × 297mm）。品目が多くて入りきらないときは、--z で全体を縮めて A4 1枚に収める（fitA4） */
+.sheet { --z: 1; width: calc(210mm / var(--z)); min-height: calc(297mm / var(--z)); padding: 36px; background: #fff; display: flex; flex-direction: column; box-shadow: 0 2px 12px rgba(0,0,0,0.12); zoom: calc(var(--fit, 1) * var(--z)); }
+.measuring .sheet { min-height: 0; }
+/* 受領文・日付・発行者欄はひとかたまり。1枚に収まるときは発行者欄を用紙の下端へ寄せる */
+.closing { flex: 1; display: flex; flex-direction: column; }
+/* 85% まで縮めても入らないときは等倍のまま 2 ページ目へ流す（.multi-page）。
+   flex のままだとページの境目で枠がずれるので普通の段組みに切り替え、枠はページごとに描き直す。
+   表の行の途中や、受領文〜発行者欄のかたまりの途中ではページを切らない */
+.items tr { break-inside: avoid; page-break-inside: avoid; }
+.sheet.multi-page, .multi-page .frame-out, .multi-page .frame-in { display: block; }
+.multi-page .frame-out, .multi-page .frame-in { -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.multi-page .closing { display: block; break-inside: avoid; page-break-inside: avoid; }
+.multi-page .issuer { margin: 0 0 0 auto; }
+.multi-page .recipient { width: fit-content; }
+/* 控はモノクロ（帯は薄いグレー、線と文字は墨色）。「控」の印と「（控）」はそのまま */
+.sheet.copy {
+  --blue: #1a1d24; --blue-deep: #1a1d24; --frame-out: #4a4f5a; --frame-in: #c4c7cc;
+  --band: #ececec; --wash: #f4f4f4; --rule: #dedede; --ink-meta: #3a3d44;
+}
+.frame-out { flex: 1; display: flex; flex-direction: column; border: 1px solid var(--frame-out); padding: 6px; }
+.frame-in { flex: 1; display: flex; flex-direction: column; border: 1px solid var(--frame-in); padding: 36px 48px 32px; }
+.top { display: flex; justify-content: space-between; align-items: center; gap: 12px; }
+.receipt-no { font-family: var(--mono); font-size: 11px; color: var(--ink-meta); }
+.top-right { display: flex; align-items: center; gap: 10px; }
+.tax-free { background: var(--wash); border: 1px solid var(--frame-in); padding: 5px 10px; font-size: 11px; color: var(--ink-meta); letter-spacing: 0.04em; }
+.copy-mark { border: 1px solid var(--blue-deep); color: var(--blue-deep); font-family: var(--mincho); font-weight: 700; font-size: 14px; padding: 2px 10px; letter-spacing: 0.2em; padding-left: calc(10px + 0.2em); }
+.title-block { margin-top: 32px; display: flex; flex-direction: column; align-items: center; gap: 14px; }
+.title-wrap { position: relative; }
+.title { font-family: var(--mincho); font-weight: 700; font-size: 42px; letter-spacing: 0.6em; padding-left: 0.6em; line-height: 1.2; color: var(--ink); }
+.title-copy { position: absolute; left: 100%; bottom: 6px; white-space: nowrap; font-family: var(--mincho); font-weight: 600; font-size: 18px; letter-spacing: 0.1em; color: var(--ink); }
+.ornament { display: flex; align-items: center; gap: 10px; }
+.ornament .line { width: 72px; height: 1px; background: var(--blue); }
+.ornament .diamond { width: 7px; height: 7px; background: var(--blue); transform: rotate(45deg); }
+.recipient { margin-top: 32px; min-width: 340px; max-width: 100%; align-self: flex-start; padding-bottom: 10px; border-bottom: 2px solid var(--blue); font-size: 23px; letter-spacing: 0.04em; }
+.recipient .hon { font-size: 17px; margin-left: 6px; }
+/* 表：縦線なし。上下を青の線で締める。背景が抜けても線だけで読めるよう、見出しの下にも線を引く */
+.items { margin-top: 28px; width: 100%; border-collapse: collapse; table-layout: fixed; border-top: 1px solid var(--blue); border-bottom: 1px solid var(--blue); }
+.items col.c-amt { width: 140px; }
+.items col.c-note { width: 170px; }
+.items th { background: var(--band); color: var(--blue-deep); font-size: 12px; font-weight: 600; letter-spacing: 0.2em; text-align: left; padding: 10px 0; border-bottom: 1px solid var(--frame-in); }
+.items td { vertical-align: baseline; }
+.items th:first-child, .items td:first-child { padding-left: 16px; }
+.items th.amt, .items td.amt { text-align: right; }
+.items th.note, .items td.note { padding-left: 24px; padding-right: 16px; }
+.items td.amt { font-family: var(--mono); white-space: nowrap; }
+.items td.note { font-size: 12px; color: var(--ink-sub); overflow-wrap: anywhere; }
+.items tr.item td { padding-top: 13px; padding-bottom: 13px; border-bottom: 1px solid var(--rule); font-size: 15px; }
+.items tr.item td.note { font-size: 12px; }
+.items tr.item td:first-child { overflow-wrap: anywhere; padding-right: 8px; }
+.items tr.yohaku td { font-size: 13px; color: var(--ink-mute); letter-spacing: 0.1em; }
+.items tr.spacer td { height: 30px; border-bottom: 1px solid var(--frame-out); }
+/* 入りきらないときは、まず「以下余白」の下の空行を詰める（区切りの線は残す） */
+.compact .items tr.spacer td { height: 0; padding: 0; }
+.items tr.sum td { padding-top: 6px; padding-bottom: 6px; font-size: 14px; }
+.items tr.sum td.note { font-size: 12px; }
+.items tr.sum.first td { padding-top: 10px; }
+.items tr.sum.last td { padding-bottom: 12px; }
+.items td.slabel { text-align: right; padding-right: 32px; color: var(--ink-sub); letter-spacing: 0.1em; }
+.items tr.wide td.slabel { letter-spacing: 0.3em; }
+.items tr.grand td { background: var(--wash); border-top: 1px solid var(--blue); padding-top: 16px; padding-bottom: 14px; }
+.items tr.grand td.slabel { font-family: var(--mincho); font-size: 17px; font-weight: 700; letter-spacing: 0.3em; color: var(--ink); }
+.items tr.grand td.amt { font-size: 27px; font-weight: 500; color: var(--blue-deep); }
+.received { margin-top: 28px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
+.date { margin-top: 8px; margin-bottom: 20px; font-family: var(--mincho); font-size: 16px; letter-spacing: 0.08em; }
+.issuer { margin-top: auto; align-self: flex-end; width: 350px; max-width: 100%; position: relative; display: flex; flex-direction: column; gap: 4px; padding-top: 16px; border-top: 1px solid var(--frame-in); }
+.issuer .assoc { font-size: 13px; letter-spacing: 0.06em; color: var(--blue-deep); font-weight: 500; }
+.issuer .addr { font-size: 13px; }
+.issuer .office-name { font-size: 16px; font-weight: 600; margin-top: 8px; padding-right: 84px; }
+/* 職印の枠は氏名の右。見本どおり行の高さを取らずに重ねて置く（事務所名・氏名・登録番号は枠の手前で折り返す） */
+.issuer .name-row { position: relative; margin-top: 10px; padding-right: 84px; }
+.issuer .rep { font-family: var(--mincho); font-size: 20px; font-weight: 600; letter-spacing: 0.08em; }
+.issuer .stamp-guide { position: absolute; right: 0; top: 50%; transform: translateY(-50%); width: 72px; height: 72px; border: 1px dashed var(--stamp); border-radius: 4px; display: flex; align-items: center; justify-content: center; font-size: 11px; letter-spacing: 0.2em; padding-left: 0.2em; color: var(--ink-mute); }
+.issuer .regno { font-family: var(--mono); font-size: 12px; margin-top: 12px; padding-right: 84px; }
+.issuer .contact { font-size: 11px; color: var(--ink-mute); margin-top: 2px; }
+body[data-mode="orig"] .sheet.copy { display: none; }
+body[data-mode="copy"] .sheet.orig { display: none; }
+.print-bar { display: flex; flex-direction: column; align-items: center; gap: 8px; padding: 12px 16px 4px; font-family: var(--gothic); }
+.print-row { display: flex; flex-wrap: wrap; align-items: center; justify-content: center; gap: 10px 16px; font-size: 13px; }
+.print-row label { cursor: pointer; white-space: nowrap; }
+.print-btn { font-size: 13px; padding: 7px 22px; cursor: pointer; border-radius: 6px; border: 1px solid #378ADD; background: #fff; color: #378ADD; font-family: var(--gothic); }
+.print-notes { max-width: 210mm; width: 100%; font-size: 12px; line-height: 1.6; color: #555; background: #fff; border: 1px solid #ddd; border-radius: 6px; padding: 8px 12px 8px 26px; }
+.print-notes li.warn { color: #A32D2D; font-weight: bold; }
 @media print {
-  body { background: white; }
-  .page-wrap { padding: 0; }
-  .receipt { width: 100%; padding: 10mm 12mm; box-shadow: none; }
+  body { background: #fff; }
+  .page-wrap { padding: 0; gap: 0; display: block; }
+  .sheet { zoom: var(--z); width: calc(210mm / var(--z)); min-height: calc(296mm / var(--z)); box-shadow: none; }
+  .sheet.copy { break-before: page; page-break-before: always; }
+  body[data-mode="copy"] .sheet.copy { break-before: auto; page-break-before: auto; }
   .no-print { display: none !important; }
   @page { size: A4; margin: 0; }
 }
-.print-bar { display: flex; justify-content: center; padding: 10px 0 4px; }
-.print-btn { font-size: 13px; padding: 7px 22px; cursor: pointer; border-radius: 6px; border: 1px solid #378ADD; background: #fff; color: #378ADD; font-family: sans-serif; }
 </style>
 </head>
-<body>
+<body data-mode="both">
 <div class="print-bar no-print">
-  <button class="print-btn" onclick="window.print()">印刷 / PDF保存</button>
+  <div class="print-row">
+    <label><input type="radio" name="mode" value="both" checked onchange="setMode(this.value)"> 正本＋控</label>
+    <label><input type="radio" name="mode" value="orig" onchange="setMode(this.value)"> 正本のみ</label>
+    <label><input type="radio" name="mode" value="copy" onchange="setMode(this.value)"> 控のみ</label>
+    <button class="print-btn" onclick="printReceipt()">印刷 / PDF保存</button>
+  </div>
+  <ul class="print-notes">
+    ${barAssoc ? "" : `<li class="warn">事務所設定で所属会を登録してください（未登録のため「○○行政書士会会員」の行を省略しています）</li>`}
+    <li>PDFで交付する場合は、職印に代えて電子署名を付し、相手方の承諾を得てください。</li>
+    <li>控はPDFで保存してください（あとからデータを修正すると、再出力の内容も変わります）。</li>
+  </ul>
 </div>
 <div class="page-wrap">
-<div class="receipt">
-  <div class="meta-top">
-    <div>${receiptDate}</div>
-    <div>領収番号: ${receiptNumber}</div>
-  </div>
-  <div class="title">領　収　書</div>
-  <div class="body-header">
-    <div class="recipient">
-      <div class="company">${recipientName}</div>
-      <div class="amount-box">
-        <div class="amount-label">領収金額</div>
-        <div class="amount-value">${fmtYen(paid)} -</div>
-      </div>
-      <div class="tadashi">
-        但し、<span class="underline">${subject}</span> に係る報酬として
-      </div>
-      <div class="note-line">上記正に領収いたしました。</div>
-    </div>
-    <div class="issuer">
-      <div class="office-name">
-        ${ofc.logo?`<img src="${ofc.logo}" style="width:40px;height:40px;object-fit:contain;" alt="ロゴ">`:""}
-        <span>${ofc.name||""}</span>
-      </div>
-      <div class="name-wrap">
-        <div class="name-line">${ofc.representative||""}</div>
-        ${ofc.stamp?`<img src="${ofc.stamp}" class="stamp-box" style="border:none;background:transparent;object-fit:contain;" alt="印">`:""}
-      </div>
-      <div class="address-block">
-        ${ofc.postal||ofc.address1?`〒${ofc.postal||""} ${ofc.address1||""}<br>`:""}
-        ${ofc.address2?`${ofc.address2}<br>`:""}
-        ${ofc.phone?`TEL: ${ofc.phone}<br>`:""}
-        ${ofc.email||""}
-      </div>
-    </div>
-  </div>
-  <div class="proviso">
-    ※ 本領収書は行政書士報酬に対して発行しております。収入印紙の貼付が必要な場合は別途ご確認ください。
-  </div>
+${sheet(false)}
+${sheet(true)}
 </div>
-</div>
+<script>
+var TITLES = { both: ${JSON.stringify(fileName)}, orig: ${JSON.stringify(fileName)}, copy: ${JSON.stringify(fileNameCopy)} };
+function setMode(m) { document.body.setAttribute("data-mode", m); document.title = TITLES[m] || TITLES.both; }
+// 書体の読み込みを待ってから印刷（読めなければ代わりの書体のまま印刷する）
+function printReceipt() {
+  var go = function () { window.print(); };
+  if (document.fonts && document.fonts.ready) { Promise.race([document.fonts.ready, new Promise(function (r) { setTimeout(r, 1500); })]).then(go); } else { go(); }
+}
+// 画面が A4 より狭いとき（スマホ）は、レイアウトを保ったまま縮小して表示する（印刷には影響しない）
+function fitSheets() {
+  var w = document.documentElement.clientWidth - 16, a4 = 794;
+  document.documentElement.style.setProperty("--fit", w < a4 ? (w / a4).toFixed(3) : "1");
+}
+// 中身の高さが A4 を超える正本・控を 1 枚に収める。順番は
+//   ① 「以下余白」の下の空行を詰める（.compact）
+//   ② それでも入らなければ、レイアウトを変えずに全体を縮める（下限 80%。それより小さいと字が読みにくい）
+//   ③ 80% でも入らないときだけ、縮めずに 2 ページ目へ流す（.multi-page）
+// 狙いは「金額は 1 枚目、職印は 2 枚目」になる領収証をできるだけ減らすこと。
+function fitA4() {
+  var A4 = 1120; // 297mm ≒ 1122.5px から少し余裕をみる
+  var MIN_Z = 0.80;
+  var root = document.documentElement, prevMode = document.body.getAttribute("data-mode");
+  document.body.setAttribute("data-mode", "both");
+  root.style.setProperty("--fit", "1"); // スマホの縮小表示を外して実寸で測る
+  root.classList.add("measuring");
+  [].forEach.call(document.querySelectorAll(".sheet"), function (s) {
+    s.style.setProperty("--z", "1");
+    s.classList.remove("multi-page", "compact"); // 書体の読み込み前後で 2 回測るので、前回の判定を消してから測り直す
+    var h = s.scrollHeight;
+    if (h > A4) {
+      // ① 空行を詰める
+      s.classList.add("compact");
+      h = s.scrollHeight;
+    }
+    if (h > A4) {
+      // ② 縮める。縮めると横幅が広がって折り返しが変わるので、実際の高さで測り直して詰める
+      var z = A4 / h, fits = false;
+      for (var i = 0; i < 5; i++) {
+        var atFloor = z <= MIN_Z;
+        if (atFloor) z = MIN_Z; // 下限を割る計算になったら、下限ちょうどで一度だけ試す
+        s.style.setProperty("--z", z.toFixed(4));
+        var shown = s.getBoundingClientRect().height;
+        if (shown <= A4 + 1) { fits = true; break; } // 罫線の端数で 0.1px 程度は収まりきらないことがあるので 1px まで許す
+        if (atFloor) break;
+        z = z * (A4 - 1) / shown;
+      }
+      // ③ 80% でも入らない：等倍に戻して 2 ページ目へ（空行は詰めたまま）
+      if (!fits) { s.style.setProperty("--z", "1"); s.classList.add("multi-page"); }
+    }
+  });
+  root.classList.remove("measuring");
+  document.body.setAttribute("data-mode", prevMode);
+  fitSheets();
+}
+fitSheets(); window.addEventListener("resize", fitSheets);
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitA4); else fitA4();
+fitA4();
+<\/script>${"" /* app.html 自体のインライン script を閉じないよう、閉じタグはバックスラッシュでエスケープしている */}
 </body>
 </html>`;
 
@@ -8900,7 +9144,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
           </button>
           {(()=>{const pd=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0); return pd>0;})()&&<button onClick={()=>generateReceipt(p,cases,clients,office)}
             style={{fontSize:11,padding:"5px 12px",cursor:"pointer",borderRadius:6,border:"0.5px solid #2E8B57",background:"#EBF8EF",color:"#2E8B57",fontWeight:500,whiteSpace:"nowrap"}}>
-            🧾 領収書を発行
+            🧾 領収証を発行
           </button>}
           </div>
         </div>
@@ -9153,7 +9397,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
               <span style={{fontSize:12,fontWeight:500}}>{fmt(h.amount)}</span>
               {h.method&&<span style={{fontSize:10,padding:"1px 6px",borderRadius:3,background:"var(--bg3)",color:"var(--text2)"}}>{h.method}</span>}
               {h.note&&<span style={{fontSize:11,color:"var(--text2)",flex:1}}>{h.note}</span>}
-              <button onClick={()=>generateReceipt(p,cases,clients,office,h.id)} title="この入金分の領収書を発行" style={{marginLeft:"auto",fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid #2E8B57",background:"#EBF8EF",color:"#2E8B57",fontWeight:500,whiteSpace:"nowrap"}}>🧾 領収書</button>
+              <button onClick={()=>generateReceipt(p,cases,clients,office,h.id)} title="この入金分の領収証を発行" style={{marginLeft:"auto",fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid #2E8B57",background:"#EBF8EF",color:"#2E8B57",fontWeight:500,whiteSpace:"nowrap"}}>🧾 領収証</button>
             </div>
           ))}
         </div>}
@@ -9782,13 +10026,18 @@ function MasterOffice({office,setOffice}){
       <div style={{maxWidth:640,margin:"0 auto"}}>
         <div style={{fontSize:14,fontWeight:600,color:"var(--text)",marginBottom:16}}>🏠 事務所設定</div>
         <div style={{fontSize:11,color:"var(--text2)",marginBottom:20,lineHeight:1.6}}>
-          ここで設定した内容が、請求書・見積書・領収書・アプリヘッダーに自動反映されます。
+          ここで設定した内容が、請求書・見積書・領収証・アプリヘッダーに自動反映されます。
         </div>
         <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20,marginBottom:16}}>
           <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)",marginBottom:14}}>基本情報</div>
           <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:12,marginBottom:12}}>
             <div><div style={labelS}>事務所名</div><input value={o.name||""} onChange={e=>up("name",e.target.value)} style={inputS} placeholder="○○行政書士事務所"/></div>
             <div><div style={labelS}>行政書士名（請求書表示名）</div><input value={o.representative||""} onChange={e=>up("representative",e.target.value)} style={inputS} placeholder="行政書士　山田　太郎"/></div>
+          </div>
+          <div style={{marginBottom:12}}>
+            <div style={labelS}>所属会</div>
+            <input value={o.bar_association||""} onChange={e=>up("bar_association",e.target.value)} style={{...inputS,width:"100%"}} placeholder="東京都行政書士会"/>
+            <div style={{fontSize:10,color:"var(--text3)",marginTop:3,lineHeight:1.5}}>領収証の発行者欄に「○○行政書士会会員」として表示されます。</div>
           </div>
           <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"120px 1fr",gap:12,marginBottom:12}}>
             <div><div style={labelS}>郵便番号</div><input value={o.postal||""} onChange={e=>up("postal",e.target.value)} style={inputS} placeholder="000-0000"/></div>
