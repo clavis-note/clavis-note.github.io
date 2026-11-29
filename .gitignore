@@ -2,6 +2,7 @@
 _*.py
 _*.jpg
 _*.png
+_*.html
 
 # Claude Code ローカル設定（preview server 等のローカル開発用）
 .claude/
