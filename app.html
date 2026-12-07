@@ -6239,7 +6239,7 @@ function NewCaseModal({onClose,onSave,clients,nextNo,templates,companies,lockedC
   );
 }
 
-function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,companies,onUpdateClient,onNavigateToClient,onSaveAsTemplate}){
+function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,companies,onUpdateClient,onNavigateToClient,onNavigateToPayment,onSaveAsTemplate}){
   const isMobile=useMobile();
   const client=clients.find(x=>x.client_id===c.client_id);
   const tmpl=templates[c.template_id];
@@ -6916,6 +6916,12 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
                 <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
                 <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
               </div>
+              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
+                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
+                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
+                  報酬管理で開く →
+                </button>
+              </div>}
             </div>
           </div>
         );
@@ -7199,7 +7205,7 @@ function ClientInfoModal({client,onClose,onOpenLedger}){
 // ============================================================
 // 8e. 一般案件：詳細ビュー
 // ============================================================
-function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToClient}){
+function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToClient,onNavigateToPayment}){
   const isMobile=useMobile();
   const [newDocName,setNewDocName]=useState("");
   const [editingDocId,setEditingDocId]=useState(null);
@@ -7371,6 +7377,12 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
                 <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
                 <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
               </div>
+              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
+                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
+                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
+                  報酬管理で開く →
+                </button>
+              </div>}
             </div>
           </div>
         );
@@ -7379,7 +7391,7 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
   );
 }
 
-function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToClient,onNavMaster}){
+function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToClient,onNavigateToPayment,onNavMaster}){
   const isMobile=useMobile();
   const {clients,cases,companies,payments}=data;
   const setCases=useCallback(fn=>{setData(prev=>{const nc=typeof fn==="function"?fn(prev.cases):fn;return{...prev,cases:nc};});},[setData]);
@@ -7499,8 +7511,8 @@ function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToC
       <div style={{flex:1,display:isMobile&&!showDetail?"none":"flex",flexDirection:"column",overflow:"hidden"}}>
         {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:4,padding:"8px 14px",border:"none",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:13,fontWeight:500,width:"100%"}}>← 一覧に戻る</button>}
         {!sel?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"#bbb"}}>案件を選択してください</div>
-          :isGeneral?<GeneralCaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} payments={payments||[]} onNavigateToClient={onNavigateToClient}/>
-          :<CaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} allCases={cases} payments={payments||[]} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onUpdateClient={onUpdateClient} onNavigateToClient={onNavigateToClient} onSaveAsTemplate={onSaveAsTemplate}/>}
+          :isGeneral?<GeneralCaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} payments={payments||[]} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment}/>
+          :<CaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} allCases={cases} payments={payments||[]} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onUpdateClient={onUpdateClient} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment} onSaveAsTemplate={onSaveAsTemplate}/>}
       </div>
       {showNew&&subTab==="immigration"&&<NewCaseModal onClose={()=>setShowNew(false)} clients={clients} nextNo={nextNo} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onSave={nc=>{setCases(prev=>[nc,...prev]);setSelected(nc);setShowNew(false);}}/>}
       {showNew&&subTab==="general"&&<NewGeneralCaseModal onClose={()=>setShowNew(false)} clients={clients} companies={companies||[]} nextNo={nextNo} onSave={nc=>{setCases(prev=>[nc,...prev]);setSelected(nc);setShowNew(false);}}/>}
@@ -9096,7 +9108,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
   }
 }
 
-function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemSplit}){
+function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemSplit,onNavigateToCase,onNavigateToClient}){
   const isMobile=useMobile();
   const cs=p.case_ids.map(id=>cases.find(x=>x.case_id===id)).filter(Boolean);
   const itemsTotal=calcItemsTotal(p.items);
@@ -9231,11 +9243,26 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
         </div>
         <div style={{fontSize:11,color:"var(--text2)",marginBottom:6}}>
           <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-          {cs.map(c=>(
+          {/* 案件名を押すとその案件へ、クライアント名を押すとその台帳へ移動する */}
+          {cs.map(c=>onNavigateToCase?(
+            <button key={c.case_id} onClick={()=>onNavigateToCase(c.case_id)} title="この案件を開く"
+              style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"var(--bg2)",color:"var(--accent-text)",display:"inline-flex",alignItems:"center",gap:4,border:"0.5px solid var(--border)",cursor:"pointer",fontFamily:"inherit"}}>
+              {c.applicant||c.case_title} →
+            </button>
+          ):(
             <span key={c.case_id} style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"var(--bg2)",color:"var(--text2)",display:"inline-flex",alignItems:"center",gap:4}}>
               {c.applicant||c.case_title}
             </span>
           ))}
+          {onNavigateToClient&&(()=>{
+            const seen={};
+            return cs.map(c=>clients.find(x=>x.client_id===c.client_id)).filter(cl=>cl&&!seen[cl.client_id]&&(seen[cl.client_id]=true)).map(cl=>(
+              <button key={"cl-"+cl.client_id} onClick={()=>onNavigateToClient(cl.client_id)} title="クライアント台帳を開く"
+                style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"transparent",color:"var(--accent-text)",display:"inline-flex",alignItems:"center",gap:4,border:"0.5px solid var(--border)",cursor:"pointer",fontFamily:"inherit"}}>
+                台帳：{cl.name_roman||cl.name_kana||"クライアント"} →
+              </button>
+            ));
+          })()}
           </div>
         </div>
         <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(3,1fr)",gap:8,marginBottom:8}}>
@@ -9684,7 +9711,7 @@ function exportPaymentsCSV(payments, cases, clients, office, start, end){
   return rows.length;
 }
 
-function PaymentManagement({data,setData,navigatePaymentId,clearNavigate}){
+function PaymentManagement({data,setData,navigatePaymentId,clearNavigate,onNavigateToCase,onNavigateToClient}){
   const isMobile=useMobile();
   const {cases,clients,payments}=data;
   const [selectedId,setSelectedId]=useState(()=>{
@@ -10017,7 +10044,7 @@ function PaymentManagement({data,setData,navigatePaymentId,clearNavigate}){
         {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:4,padding:"8px 14px",border:"none",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:13,fontWeight:500,width:"100%"}}>← 一覧に戻る</button>}
         {!selected
           ?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"var(--text3)"}}>請求を選択してください</div>
-          :<PaymentDetail p={selected} cases={cases} clients={clients} office={data.office} onUpdate={handleUpdate} onDelete={handleDelete} onSplit={handleSplit} onItemSplit={handleItemSplit}/>
+          :<PaymentDetail p={selected} cases={cases} clients={clients} office={data.office} onUpdate={handleUpdate} onDelete={handleDelete} onSplit={handleSplit} onItemSplit={handleItemSplit} onNavigateToCase={onNavigateToCase} onNavigateToClient={onNavigateToClient}/>
         }
       </div>
 
@@ -14262,9 +14289,9 @@ function App(){
         </div>
       )}
       {activeTab==="clients"&&<ClientLedger data={data} setData={setData} navigateClientId={navigateClientId} navigatePoiReport={navigatePoiReport} clearNavigate={()=>{setNavigateClientId(null);setNavigatePoiReport(null);}} onNavigateToCase={handleNavigateToCase}/>}
-      {activeTab==="cases"&&<CaseManagement data={data} setData={setData} navigateCaseId={navigateCaseId} clearNavigate={()=>setNavigateCaseId(null)} onNavigateToClient={handleNavigateToClient} onNavMaster={handleNavigateToMaster}/>}
+      {activeTab==="cases"&&<CaseManagement data={data} setData={setData} navigateCaseId={navigateCaseId} clearNavigate={()=>setNavigateCaseId(null)} onNavigateToClient={handleNavigateToClient} onNavigateToPayment={handleNavigateToPayment} onNavMaster={handleNavigateToMaster}/>}
       {activeTab==="journal"&&<CaseJournal data={data} setData={setData} onNavCase={handleNavigateToCase}/>}
-      {activeTab==="payments"&&<PaymentManagement data={data} setData={setData} navigatePaymentId={navigatePaymentId} clearNavigate={()=>setNavigatePaymentId(null)}/>}
+      {activeTab==="payments"&&<PaymentManagement data={data} setData={setData} navigatePaymentId={navigatePaymentId} clearNavigate={()=>setNavigatePaymentId(null)} onNavigateToCase={handleNavigateToCase} onNavigateToClient={handleNavigateToClient}/>}
       {SHOW_DOCS&&activeTab==="docs"&&<CompanyDocs data={data} setData={setData}/>}
       {activeTab==="master"&&<MasterRegistration data={data} setData={setData} onNavigateToClient={handleNavigateToClient}/>}
       </div>
