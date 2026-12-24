@@ -12346,7 +12346,7 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
 
   const connecting=phase==="connecting";
   const points=[
-    ["💻",<React.Fragment>入力した情報は、Clavis Note のサーバーには保存されません。<strong>今お使いのブラウザの中にだけ</strong>保存されています。そのため、ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えてしまいます</strong>。</React.Fragment>],
+    ["💻",<React.Fragment>入力した情報は<strong>今お使いのブラウザにのみ</strong>保存されています（Clavis Noteのサーバーに保存されるものではありません）。ブラウザの履歴やキャッシュを消すことで、<strong>データも消えます</strong>。</React.Fragment>],
     ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、<strong>自動でバックアップ</strong>が取れるようになります。</React.Fragment>],
     ["🔒",<React.Fragment>バックアップの保存先はご自身の Google ドライブなので、Clavis Note の運営が中身を見ることはありません。</React.Fragment>],
   ];
