@@ -25,9 +25,13 @@
 .resizable-th .resizer { position:absolute; right:0; top:0; bottom:0; width:5px; cursor:col-resize; user-select:none; z-index:1; }
 .resizable-th .resizer:hover, .resizable-th .resizer.resizing { background:rgba(55,138,221,0.4); }
 * { box-sizing:border-box; margin:0; padding:0; }
-body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); font-size:var(--fs-base); color:var(--text); overflow-x:hidden; }
+body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg); font-size:var(--fs-base); color:var(--text); overflow-x:hidden; }
 button,input,select,textarea { font-family:inherit; }
 table { width:100%; border-collapse:collapse; }
+/* 画面内のまとまり：囲わずに、上の横線だけで区切る（並びの先頭には線を引かない） */
+.sec { padding:18px 16px 18px; }
+.sec:not(:first-child) { border-top:1px solid rgba(0,0,0,0.14); }
+.nav-tab:focus-visible { outline:2px solid var(--accent); outline-offset:-5px; }
 @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -1881,7 +1885,7 @@ function Field({label,value,editMode,field,update,type="text",estimated=false,on
 
 function Card({title,extra,children,help}){
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"14px 16px",marginBottom:14}}>
+    <div className="sec">
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
         <span style={{fontSize:12,fontWeight:500,color:"var(--text2)",display:"inline-flex",alignItems:"center"}}>{title}{help}</span>
         {extra}
@@ -1932,7 +1936,7 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
   const hasMuted=mutedAlerts.length>0;
   // ミュート中アラート一覧（折りたたみ・手動復活）。研修/在留期限のみがミュート対象。
   const mutedSection=hasMuted?(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={mToggle} style={{padding:"10px 16px",background:"#F1EFE8",borderBottom:mOpen?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
         <span style={{fontSize:12,fontWeight:500,color:"#5F5E5A",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="bellOff" size={14}/>ミュート中</span>
         <span style={{fontSize:11,color:"#5F5E5A"}}>{mutedAlerts.length}件 <span style={{fontSize:10}}>{mOpen?"▲":"▼"}</span></span>
@@ -1963,7 +1967,7 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
   );
   return(
     <div style={{display:"flex",flexDirection:"column",gap:14}}>
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",background:"#FCEBEB",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
         <span style={{fontSize:12,fontWeight:500,color:"#A32D2D",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="bell" size={14}/>アラート</span>
         <span style={{fontSize:11,color:"#A32D2D"}}>{alerts.length}件 <span style={{fontSize:10}}>{open?"▲":"▼"}</span></span>
@@ -2005,7 +2009,7 @@ function DashActiveCases({cases,onClickItem}){
   const [open,toggle]=useDashAccordion("cases",true);
   const active=cases.filter(c=>!["許可","不許可","完了","完了（許可）","完了（不許可）","キャンセル","取下","取下げ","取下予定","済","保留"].includes(c.status));
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
         <span style={{fontSize:12,fontWeight:500,color:"#666",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="clipboard" size={14}/>進行中案件</span>
         <span style={{fontSize:11,color:"#999"}}>{active.length}件 <span style={{fontSize:10}}>{open?"▲":"▼"}</span></span>
@@ -2081,7 +2085,7 @@ function DashUnpaidList({payments,cases,clients,onUpdatePayment,onClickItem}){
   }
 
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
         <span style={{fontSize:12,fontWeight:500,color:"#666",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="clock" size={14}/>入金待ち</span>
         <span style={{fontSize:12,fontWeight:500,color:"#A32D2D"}}>{fmt(totalUnpaid)} <span style={{fontSize:10,color:"#999"}}>{open?"▲":"▼"}</span></span>
@@ -2195,7 +2199,7 @@ function DashQuickLinks({links,setLinks}){
   }
 
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div style={{padding:"10px 16px",borderBottom:"0.5px solid rgba(0,0,0,0.08)",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
         <span style={{fontSize:12,fontWeight:500,color:"#666"}}>🔖 クイックリンク</span>
         <div style={{display:"flex",gap:4}}>
@@ -2276,7 +2280,7 @@ function DashProspects({payments,onClickItem,onNew}){
   const totalActive=activeProspects.reduce((s,p)=>s+calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl"),0);
 
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
+    <div style={{background:"#fff",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",userSelect:"none"}}>
         <span onClick={toggle} style={{fontSize:12,fontWeight:500,color:"#666",cursor:"pointer",flex:1}}><span style={{display:"inline-flex",alignItems:"center",gap:6}}><Icon name="sprout" size={14}/>見込案件</span> <span style={{color:"#999",fontWeight:400}}>({activeProspects.length}件)</span></span>
         <div style={{display:"flex",gap:6,alignItems:"center"}}>
@@ -4380,13 +4384,13 @@ function TabBasic({c,editMode,update,allClients,hl}){
 function TabDependents({c,allClients,onSelectClient}){
   const isMobile=useMobile();
   const dependents=allClients.filter(x=>x.dependent_of===c.client_id&&!x.archived);
-  if(dependents.length===0) return <div style={{fontSize:12,color:"var(--text3)",background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:14}}>扶養家族なし</div>;
+  if(dependents.length===0) return <div className="sec" style={{fontSize:12,color:"var(--text3)"}}>扶養家族なし</div>;
   return(
     <div>{dependents.map(dep=>{
       const days=getDays(dep.residence_expiry), pdays=getDays(dep.passport_expiry);
       const stc=STATUS_COLORS[dep.residence_status]||STATUS_COLORS.default;
       return(
-        <div key={dep.client_id} style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"14px 16px",marginBottom:12}}>
+        <div key={dep.client_id} className="sec">
           <div style={{display:"flex",alignItems:"center",gap:10,marginBottom:10}}>
             <Avatar client={dep} size={32}/>
             <div style={{flex:1}}>
@@ -4817,12 +4821,12 @@ function TabWorkHistory({c,editMode,update,companies}){
       </div>
       {(addingWork||editWorkId)&&!editWorkId&&workFormJSX}
       {sortedWork.length===0&&!addingWork?(
-        <div style={{fontSize:12,color:"var(--text3)",background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:14}}>職歴データなし</div>
+        <div className="sec" style={{fontSize:12,color:"var(--text3)"}}>職歴データなし</div>
       ):sortedWork.map(w=>{
         const salaries=c.salary_history.filter(s=>s.work_id===w.id).sort((a,b)=>(b.effective_date||"").localeCompare(a.effective_date||""));
         const isEditingThis=editWorkId===w.id;
         return(
-          <div key={w.id} style={{background:"var(--bg)",border:isEditingThis?"0.5px solid var(--accent)":"0.5px solid var(--border)",borderRadius:10,padding:"14px 16px",marginBottom:12}}>
+          <div key={w.id} className={isEditingThis?undefined:"sec"} style={isEditingThis?{background:"#fff",border:"0.5px solid var(--accent)",borderRadius:10,padding:"14px 16px",margin:"14px 0"}:undefined}>
             {isEditingThis?workFormJSX:(
               <div style={{display:"flex",alignItems:"flex-start",gap:8,marginBottom:salaries.length>0||addSalaryFor===w.id?10:0}}>
                 <div style={{width:8,height:8,borderRadius:"50%",background:w.end_date?"#ccc":"#1D9E75",marginTop:5,flexShrink:0}}/>
@@ -5503,7 +5507,7 @@ function ClientLedger({data,setData,navigateClientId,navigatePoiReport,clearNavi
   const tabs=getTabs(cur);
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"#eeede8"}}>
+    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"var(--bg)"}}>
       {/* Sidebar */}
       <div style={{width:isMobile?undefined:260,flex:isMobile?"1":undefined,display:isMobile&&showDetail?"none":"flex",flexDirection:"column",background:"var(--bg)",borderRight:isMobile?"none":"0.5px solid var(--border)"}}>
         <div style={{padding:"12px 12px 8px",borderBottom:"0.5px solid var(--border)",flex:"0 0 auto"}}>
@@ -6696,9 +6700,9 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
   }
 
   return(
-    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:isMobile?12:18,display:"flex",flexDirection:"column",gap:14}}>
+    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:isMobile?"0 0 12px":"0 18px 18px",display:"flex",flexDirection:"column",gap:0}}>
       {/* ヘッダー */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:isMobile?"12px 14px":"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",flexDirection:isMobile?"column":"row",justifyContent:"space-between",alignItems:isMobile?"stretch":"flex-start",gap:isMobile?10:0,marginBottom:12}}>
           <div>
             {c.applicant&&<div style={{fontSize:16,fontWeight:600,marginBottom:2,display:"flex",alignItems:"center",gap:6}}>
@@ -6775,7 +6779,7 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
         const myPayments=(payments||[]).filter(p=>(p.case_ids||[]).includes(c.case_id));
         if(myPayments.length===0)return null;
         return(
-          <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"12px 16px"}}>
+          <div className="sec">
             <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>💴 報酬・入金</div>
             <div style={{display:"flex",flexDirection:"column",gap:8}}>
               {myPayments.map(p=>{
@@ -6808,7 +6812,7 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
       })()}
 
       {/* 書類チェックリスト */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
           <span style={{fontSize:12,fontWeight:500,color:"#666"}}>書類チェックリスト</span>
           <div style={{display:"flex",alignItems:"center",gap:8}}>
@@ -6861,7 +6865,7 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
 
       {/* ヒアリング */}
       {c.hearing_items&&c.hearing_items.length>0&&(
-        <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+        <div className="sec">
           <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>ヒアリング項目</div>
           {c.hearing_items.map((item,i)=>(
             <div key={i} style={{marginBottom:12}}>
@@ -6875,7 +6879,7 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
       )}
 
       {/* 追加資料対応 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div onClick={()=>setAddlReqOpen(o=>!o)} style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:addlReqOpen?10:0,display:"flex",alignItems:"center",gap:6,cursor:"pointer",userSelect:"none"}}>
           <span style={{fontSize:10,color:"#999",width:10,display:"inline-block",textAlign:"center"}}>{addlReqOpen?"▼":"▶"}</span>
           <span>追加資料対応履歴{(c.additional_requests||[]).length>0&&<span style={{fontSize:10,color:"#A32D2D",marginLeft:6,fontWeight:500}}>{(c.additional_requests||[]).length}件</span>}</span>
@@ -6968,7 +6972,7 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
       </div>
 
       {/* 備考 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:8}}>備考</div>
         <textarea value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={2} placeholder="メモを入力…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical"}}/>
       </div>
@@ -7033,7 +7037,7 @@ function ContactsSection({contacts,onChange,rolePresets}){
   function remove(id){onChange(contacts.filter(c=>c.id!==id));}
   const ROLE_PRESETS=rolePresets||ROLE_PRESETS_IMMIGRATION;
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+    <div className="sec">
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
         <span style={{fontSize:12,fontWeight:500,color:"#666"}}>👤 関係者</span>
         <button onClick={startAdd} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 追加</button>
@@ -7104,7 +7108,7 @@ function CommLogSection({logs,contacts,onChange}){
   function startEdit(l){setForm({date:l.date||new Date().toISOString().slice(0,10),contact_name:l.contact_name||"",method:l.method||"電話",content:l.content||""});setEditId(l.id);setShowForm(true);}
   function remove(id){onChange(logs.filter(l=>l.id!==id));}
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+    <div className="sec">
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
         <span style={{fontSize:12,fontWeight:500,color:"#666"}}>💬 やり取り履歴</span>
         <button onClick={()=>{setEditId(null);setForm({date:new Date().toISOString().slice(0,10),contact_name:"",method:"電話",content:""});setShowForm(true);}} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 記録</button>
@@ -7308,9 +7312,9 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
   const linkedClient=clients.find(x=>x.client_id===c.client_id);
   const displayName=c.applicant||linkedClient?.name_roman||c.requester||"";
   return(
-    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:18,display:"flex",flexDirection:"column",gap:14}}>
+    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"0 18px 18px",display:"flex",flexDirection:"column",gap:0}}>
       {/* ヘッダー */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
           <div>
             {displayName&&<div style={{fontSize:16,fontWeight:600,marginBottom:2,display:"flex",alignItems:"center",gap:6}}>
@@ -7366,7 +7370,7 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
         const myPayments=(payments||[]).filter(p=>(p.case_ids||[]).includes(c.case_id));
         if(myPayments.length===0)return null;
         return(
-          <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"12px 16px"}}>
+          <div className="sec">
             <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>💴 報酬・入金</div>
             <div style={{display:"flex",flexDirection:"column",gap:8}}>
               {myPayments.map(p=>{
@@ -7399,7 +7403,7 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
       })()}
 
       {/* 書類チェックリスト（手動） */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
           <span style={{fontSize:12,fontWeight:500,color:"#666"}}>タスク・書類チェックリスト</span>
           {docs.length>0&&<span style={{fontSize:11,color:"#999"}}>提出済 {submitted}/{docs.length}</span>}
@@ -7434,7 +7438,7 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
       <ContactsSection contacts={c.contacts||[]} onChange={v=>updateField("contacts",v)} rolePresets={ROLE_PRESETS_GENERAL}/>
       <CommLogSection logs={c.comm_log||[]} contacts={c.contacts||[]} onChange={v=>updateField("comm_log",v)}/>
       {/* 備考 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:8}}>備考</div>
         <textarea value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={3} placeholder="メモを入力…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical"}}/>
       </div>
@@ -7540,22 +7544,23 @@ function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToC
   const isGeneral=sel?.case_type==="general"||(!sel?.template_id&&sel?.category!=="国際"&&sel?.case_id?.startsWith("G"));
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"#eeede8"}}>
+    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"var(--bg)"}}>
       <div style={{width:isMobile?undefined:252,flex:isMobile?"1":undefined,display:isMobile&&showDetail?"none":"flex",flexDirection:"column",background:"var(--bg)",borderRight:isMobile?"none":"0.5px solid rgba(0,0,0,0.1)"}}>
         <div style={{padding:"12px 12px 8px",borderBottom:"0.5px solid rgba(0,0,0,0.08)",flex:"0 0 auto",background:"var(--bg)"}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-            <span style={{fontSize:14,fontWeight:500}}>案件管理</span>
-            <button data-tour="case-add" className="lic-edit-gate" onClick={()=>setShowNew(true)} style={{width:26,height:26,cursor:"pointer",borderRadius:6,background:"var(--bg2)",border:"0.5px solid rgba(0,0,0,0.2)",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}}>+</button>
+          {/* タブに名前が出るPCでは見出しを出さない。スマホはタブがアイコンだけなので残す */}
+          {isMobile&&<div style={{fontSize:14,fontWeight:500,marginBottom:8}}>案件管理</div>}
+          <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:8}}>
+            <div style={{flex:1,minWidth:0,position:"relative"}}>
+              <input type="text" placeholder="案件を検索…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:"100%",fontSize:12,padding:"5px 8px",paddingRight:search?22:8,borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>
+              {search&&<span onClick={()=>{setSearch("");setFilterStatus("全て");}} style={{position:"absolute",right:6,top:"50%",transform:"translateY(-50%)",fontSize:13,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
+            </div>
+            <button data-tour="case-add" className="lic-edit-gate" onClick={()=>setShowNew(true)} style={{width:26,height:26,cursor:"pointer",borderRadius:6,background:"var(--bg2)",border:"0.5px solid rgba(0,0,0,0.2)",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}} title="案件を新規追加">+</button>
           </div>
           {/* サブタブ */}
-          <div style={{display:"flex",gap:0,marginBottom:8,borderRadius:6,overflow:"hidden",border:"0.5px solid rgba(0,0,0,0.15)"}}>
+          <div style={{display:"flex",gap:0,borderRadius:6,overflow:"hidden",border:"0.5px solid rgba(0,0,0,0.15)"}}>
             {[["immigration","🛂 入管"],["general","📄 一般"]].map(([id,label])=>(
               <button key={id} onClick={()=>{setSubTab(id);setSelected(null);setSearch("");setFilterStatus("全て");}} style={{flex:1,fontSize:11,padding:"5px 0",cursor:"pointer",border:"none",fontWeight:subTab===id?600:400,background:subTab===id?"#1a1a1a":"var(--bg2)",color:subTab===id?"#fff":"#888",transition:"all 0.15s"}}>{label}</button>
             ))}
-          </div>
-          <div style={{position:"relative"}}>
-            <input type="text" placeholder="案件を検索…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:"100%",fontSize:12,padding:"5px 8px",paddingRight:search?22:8,borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>
-            {search&&<span onClick={()=>{setSearch("");setFilterStatus("全て");}} style={{position:"absolute",right:6,top:"50%",transform:"translateY(-50%)",fontSize:13,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
           </div>
         </div>
         <div style={{display:"flex",gap:4,padding:"6px 12px 5px",flexWrap:"wrap"}}>
@@ -7752,14 +7757,10 @@ function CaseJournal({data,setData,onNavCase}){
   function RH({col}){return <div className="resizer" onMouseDown={e=>startResize(col,e)} onClick={e=>e.stopPropagation()}/>;}
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",flexDirection:"column",background:"#eeede8"}} onClick={()=>openFilter&&setOpenFilter(null)}>
+    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",flexDirection:"column",background:"var(--bg)"}} onClick={()=>openFilter&&setOpenFilter(null)}>
       <div style={{background:"var(--bg)",borderBottom:"0.5px solid rgba(0,0,0,0.1)",padding:"10px 16px",flexShrink:0}}>
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-          <span style={{fontSize:15,fontWeight:500}}>事件簿</span>
-          <div style={{display:"flex",gap:6}}>
-            <button onClick={exportJournalExcel} style={{fontSize:11,padding:"5px 12px",cursor:"pointer",borderRadius:6,border:"0.5px solid #2E7D32",background:"#E8F5E9",color:"#2E7D32",fontWeight:500}}>📥 Excel出力</button>
-          </div>
-        </div>
+        {/* タブに名前が出るPCでは見出しを出さない。スマホはタブがアイコンだけなので残す */}
+        {isMobile&&<div style={{fontSize:14,fontWeight:500,marginBottom:8}}>事件簿</div>}
         <div style={{display:"flex",gap:8,alignItems:"center",flexWrap:"wrap"}} onClick={e=>e.stopPropagation()}>
           <div style={{position:"relative",display:"inline-block"}}>
             <input type="text" placeholder="検索…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:180,fontSize:12,padding:"5px 8px",paddingRight:search?22:8,borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"#eeede8"}}/>
@@ -7778,6 +7779,7 @@ function CaseJournal({data,setData,onNavCase}){
             <option value="入金済">入金済のみ</option>
           </select>
           {hasFilter&&<button onClick={clearAll} style={{fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid rgba(0,0,0,0.12)",background:"transparent",color:"#999"}}>× クリア</button>}
+          <button onClick={exportJournalExcel} style={{marginLeft:"auto",fontSize:11,padding:"5px 12px",cursor:"pointer",borderRadius:6,border:"0.5px solid #2E7D32",background:"#E8F5E9",color:"#2E7D32",fontWeight:500}}>📥 Excel出力</button>
         </div>
       </div>
       <div style={{flex:1,overflow:"auto",background:"var(--bg)"}}>
@@ -9283,9 +9285,9 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
   const scBadge=PAY_STATUS_COLORS[paymentStatus(p)]||{bg:"#F1EFE8",color:"#5F5E5A"};
 
   return(
-    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:18,display:"flex",flexDirection:"column",gap:14}}>
+    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"0 18px 18px",display:"flex",flexDirection:"column",gap:0}}>
       {/* ヘッダー */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",flexDirection:isMobile?"column":"row",justifyContent:"space-between",alignItems:"flex-start",marginBottom:10,gap:isMobile?8:0}}>
           <div style={{flex:1}}>
             <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:3,flexWrap:"wrap"}}>
@@ -9427,7 +9429,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
       </div>
 
       {/* 報酬明細 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
           <div style={{fontSize:12,fontWeight:500,color:"var(--text2)"}}>報酬明細</div>
           <div style={{display:"flex",gap:4}}>
@@ -9503,7 +9505,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
       </div>
 
       {/* 立替金・経費 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{fontSize:12,fontWeight:500,color:"#854F0B",marginBottom:10}}>立替金・経費</div>
         {(p.expenses||[]).length>0&&<div style={{border:"0.5px solid rgba(0,0,0,0.08)",borderRadius:6,overflow:"hidden",marginBottom:10}}>
           <div style={{display:"grid",gridTemplateColumns:"18px 80px 1fr 80px 24px",gap:6,padding:"5px 10px",background:"#FBF9F5",fontSize:10,color:"var(--text3)",fontWeight:500}}>
@@ -9560,7 +9562,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
       </div>
 
       {/* 請求合計・入金 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{fontSize:12,fontWeight:500,color:"var(--text2)",marginBottom:10}}>請求合計・入金状況</div>
         <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:12,marginBottom:14}}>
           <div style={{textAlign:"center",padding:"10px 8px",background:"var(--bg2)",borderRadius:8}}>
@@ -9612,7 +9614,7 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
       </div>
 
       {/* 備考 */}
-      <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,padding:"14px 16px"}}>
+      <div className="sec">
         <div style={{fontSize:12,fontWeight:500,color:"var(--text2)",marginBottom:8}}>備考</div>
         <textarea value={p.notes||""} onChange={e=>update("notes",e.target.value)} rows={2}
           placeholder="メモを入力…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical"}}/>
@@ -10023,31 +10025,30 @@ function PaymentManagement({data,setData,navigatePaymentId,clearNavigate,onNavig
   });
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"#eeede8"}}>
+    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"var(--bg)"}}>
       {/* サイドバー */}
       <div style={{width:isMobile?undefined:280,flex:isMobile?"1":undefined,minWidth:0,display:isMobile&&showDetail?"none":"flex",flexDirection:"column",background:"var(--bg)",borderRight:isMobile?"none":"0.5px solid rgba(0,0,0,0.1)",overflow:"hidden"}}>
         <div style={{padding:"12px 12px 8px",borderBottom:"0.5px solid rgba(0,0,0,0.08)"}}>
-          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
-            <span style={{fontSize:14,fontWeight:500}}>報酬管理</span>
-            <div style={{display:"flex",gap:4}}>
-              <button onClick={()=>setShowExport(true)} title="期間を指定して見積・請求・入金の一覧をCSV出力"
-                style={{fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:5,
-                  border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"var(--text3)"}}>⬇ CSV</button>
-              <button onClick={()=>{setMergeMode(p=>!p);setMergeIds([]);}}
-                style={{fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:5,
-                  border:`0.5px solid ${mergeMode?"#A32D2D":"rgba(0,0,0,0.15)"}`,
-                  background:mergeMode?"#FCEBEB":"transparent",
-                  color:mergeMode?"#A32D2D":"var(--text3)",fontWeight:mergeMode?500:400}}>{mergeMode?"✕ 解除":"まとめる"}</button>
-              <button data-tour="payment-add" className="lic-edit-gate" onClick={()=>setShowNew(true)} style={{width:26,height:26,cursor:"pointer",borderRadius:6,background:"var(--bg2)",border:"0.5px solid var(--border2)",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center"}}>+</button>
+          {/* タブに名前が出るPCでは見出しを出さない。スマホはタブがアイコンだけなので残す */}
+          {isMobile&&<div style={{fontSize:14,fontWeight:500,marginBottom:8}}>報酬管理</div>}
+          <div style={{display:"flex",gap:4,alignItems:"center",marginBottom:8}}>
+            <div style={{flex:1,minWidth:0,position:"relative"}}>
+              <input type="text" placeholder="検索…" value={searchPay} onChange={e=>setSearchPay(e.target.value)} style={{width:"100%",fontSize:12,padding:"5px 8px",paddingRight:searchPay?22:8,borderRadius:6,border:"0.5px solid var(--border2)",background:"var(--bg2)",color:"var(--text)"}}/>
+              {searchPay&&<span onClick={()=>{setSearchPay("");setFilterStatus("全て");}} style={{position:"absolute",right:6,top:"50%",transform:"translateY(-50%)",fontSize:13,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
             </div>
+            <button onClick={()=>setShowExport(true)} title="期間を指定して見積・請求・入金の一覧をCSV出力"
+              style={{fontSize:10,padding:"3px 6px",cursor:"pointer",borderRadius:5,height:26,whiteSpace:"nowrap",flexShrink:0,
+                border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"var(--text3)"}}>⬇ CSV</button>
+            <button onClick={()=>{setMergeMode(p=>!p);setMergeIds([]);}}
+              style={{fontSize:10,padding:"3px 6px",cursor:"pointer",borderRadius:5,height:26,whiteSpace:"nowrap",flexShrink:0,
+                border:`0.5px solid ${mergeMode?"#A32D2D":"rgba(0,0,0,0.15)"}`,
+                background:mergeMode?"#FCEBEB":"transparent",
+                color:mergeMode?"#A32D2D":"var(--text3)",fontWeight:mergeMode?500:400}}>{mergeMode?"✕ 解除":"まとめる"}</button>
+            <button data-tour="payment-add" className="lic-edit-gate" onClick={()=>setShowNew(true)} style={{width:26,height:26,cursor:"pointer",borderRadius:6,background:"var(--bg2)",border:"0.5px solid var(--border2)",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}} title="報酬を新規追加">+</button>
           </div>
           <div style={{background:"#FCEBEB",borderRadius:6,padding:"7px 10px",display:"flex",justifyContent:"space-between",alignItems:"center"}}>
             <span style={{fontSize:11,color:"#A32D2D"}}>売掛残金合計</span>
             <span style={{fontSize:13,fontWeight:500,color:"#A32D2D"}}>{fmt(Math.max(0,unpaidTotal))}</span>
-          </div>
-          <div style={{position:"relative",marginTop:8}}>
-            <input type="text" placeholder="検索…" value={searchPay} onChange={e=>setSearchPay(e.target.value)} style={{width:"100%",fontSize:12,padding:"5px 8px",paddingRight:searchPay?22:8,borderRadius:6,border:"0.5px solid var(--border2)",background:"var(--bg2)",color:"var(--text)"}}/>
-            {searchPay&&<span onClick={()=>{setSearchPay("");setFilterStatus("全て");}} style={{position:"absolute",right:6,top:"50%",transform:"translateY(-50%)",fontSize:13,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
           </div>
         </div>
 
@@ -10218,7 +10219,7 @@ function MasterOffice({office,setOffice}){
         <div style={{fontSize:11,color:"var(--text2)",marginBottom:20,lineHeight:1.6}}>
           ここで設定した内容が、請求書・見積書・領収証・アプリヘッダーに自動反映されます。
         </div>
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20,marginBottom:16}}>
+        <div className="sec">
           <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)",marginBottom:14}}>基本情報</div>
           <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:12,marginBottom:12}}>
             <div><div style={labelS}>事務所名</div><input value={o.name||""} onChange={e=>up("name",e.target.value)} style={inputS} placeholder="○○行政書士事務所"/></div>
@@ -10246,7 +10247,7 @@ function MasterOffice({office,setOffice}){
             <div style={{fontSize:10,color:"var(--text3)",marginTop:3,lineHeight:1.5}}>登録済みの場合、請求書の発行者情報欄に自動で表示されます。</div>
           </div>
         </div>
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20,marginBottom:16}}>
+        <div className="sec">
           <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)",marginBottom:14}}>ロゴ・印影</div>
           <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:20}}>
             <div>
@@ -10265,7 +10266,7 @@ function MasterOffice({office,setOffice}){
             </div>
           </div>
         </div>
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20}}>
+        <div className="sec">
           <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:14}}>
             <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)"}}>振込先口座（請求書に表示）</div>
             <button onClick={addBank} style={{fontSize:11,padding:"3px 10px",borderRadius:5,border:"0.5px solid var(--accent)",background:"var(--accent-bg)",color:"var(--accent-text)",cursor:"pointer"}}>＋ 口座追加</button>
@@ -10284,7 +10285,7 @@ function MasterOffice({office,setOffice}){
           <div style={{fontSize:10,color:"var(--text3)",marginTop:8}}>※ チェックを入れた口座のみ請求書に表示されます。</div>
         </div>
         {/* 申請取次管理 */}
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20,marginTop:16}}>
+        <div className="sec">
           <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)",marginBottom:14}}>📜 申請取次管理</div>
           <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:12,marginBottom:16}}>
             <div>
@@ -10409,7 +10410,7 @@ function MasterOffice({office,setOffice}){
           </div>
         </div>
         {/* AI設定 */}
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:12,padding:20,marginTop:16}}>
+        <div className="sec">
           <div style={{fontSize:12,fontWeight:500,color:"var(--accent-text)",marginBottom:14}}>🤖 AI設定（ポイポイ式）</div>
           <div style={{fontSize:11,color:"var(--text2)",marginBottom:12,lineHeight:1.6}}>
             Clavis Note 契約時に発行されたライセンスキーを入力してください。<br/>
@@ -10547,7 +10548,7 @@ function CompanyRoster({coName,clients,onNavigateToClient}){
   const tdS={fontSize:12,padding:"5px 8px",borderBottom:"0.5px solid rgba(0,0,0,0.06)",color:"var(--text)",whiteSpace:"nowrap"};
 
   return(
-    <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"16px 18px",marginTop:14}}>
+    <div className="sec">
       <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:12}}>
         <div style={{display:"flex",alignItems:"center",gap:10}}>
           <span style={{fontSize:13,fontWeight:500}}>📋 従業員名簿</span>
@@ -10753,7 +10754,7 @@ function MasterCompany({companies,setCompanies,clients,onNavigateToClient}){
                 </>)}
               </div>
             </div>
-            <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"16px 18px"}}>
+            <div className="sec">
               <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:14}}>
                 {[["会社名","name"],["フリガナ","kana"],["略称（書庫の命名で使用）","short_name"],["代表者","representative"],["担当者","contact"],["電話番号","phone"],["会社ID","company_id"],["法人番号","corp_number"],["雇用保険適用事業者番号","hoken_number"]].map(([label,field])=>(
                   <div key={field}>
@@ -10893,7 +10894,7 @@ function MasterDocTypes({docTypes,setDocTypes}){
             </div>
             
             {/* 基本情報 */}
-            <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"16px 18px",marginBottom:14}}>
+            <div className="sec">
               <div style={{display:"grid",gridTemplateColumns:isMobile?"auto 1fr":"auto 1fr 1fr",gap:14,alignItems:"end"}}>
                 <div>
                   <div style={labelS}>アイコン</div>
@@ -10931,7 +10932,7 @@ function MasterDocTypes({docTypes,setDocTypes}){
             </div>
             
             {/* 命名規則 */}
-            <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"16px 18px",marginBottom:14}}>
+            <div className="sec">
               <div style={labelS}>命名規則</div>
               {editMode?<IMEInput value={cur.naming_rule||""} onChange={v=>up("naming_rule",v)} style={{...inputS,fontFamily:"monospace"}}/>
                 :<span style={{fontSize:13,fontFamily:"monospace",color:cur.naming_rule?"var(--text)":"var(--text3)",wordBreak:"break-all"}}>{cur.naming_rule||"—"}</span>}
@@ -10954,7 +10955,7 @@ function MasterDocTypes({docTypes,setDocTypes}){
             </div>
             
             {/* AI解析プロンプト */}
-            <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,padding:"16px 18px"}}>
+            <div className="sec">
               <div style={labelS}>AI解析プロンプト（Phase 2で使用）</div>
               {editMode?<textarea value={cur.ai_prompt||""} onChange={e=>up("ai_prompt",e.target.value)}
                 style={{...inputS,minHeight:80,resize:"vertical",fontFamily:"inherit",lineHeight:1.5}}/>
@@ -11157,7 +11158,7 @@ function MasterFee({feeMaster,setFeeMaster}){
             {current.label||"—"}<span style={{fontSize:11,opacity:0.4,marginLeft:8}}>✎</span>
           </div>
         )}
-        <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,overflow:"hidden"}}>
+        <div style={{background:"#fff",border:"0.5px solid var(--border)",borderRadius:10,overflow:"hidden"}}>
           <div style={{display:"grid",gridTemplateColumns:"28px 1fr 100px 40px",padding:"8px 16px",background:"var(--bg2)",fontSize:10,color:"var(--text3)",fontWeight:500}}>
             <span/><span>項目名</span><span style={{textAlign:"right"}}>金額</span><span/>
           </div>
@@ -11227,7 +11228,7 @@ function MasterMinWage({data,setData}){
         <div style={{fontSize:13,fontWeight:500}}>都道府県別最低賃金</div>
         <button onClick={handleBulkUpdate} style={{fontSize:11,padding:"4px 12px",borderRadius:5,border:"0.5px solid var(--accent)",background:"var(--accent-bg)",color:"var(--accent-text)",cursor:"pointer"}}>一括更新</button>
       </div>
-      <div style={{background:"var(--bg)",border:"0.5px solid var(--border)",borderRadius:10,overflow:"hidden",maxHeight:"calc(100vh - 180px)",overflowY:"auto"}}>
+      <div style={{background:"#fff",border:"0.5px solid var(--border)",borderRadius:10,overflow:"hidden",maxHeight:"calc(100vh - 180px)",overflowY:"auto"}}>
         <div style={{display:"grid",gridTemplateColumns:"100px 90px 120px 60px",padding:"8px 16px",background:"var(--bg2)",fontSize:10,color:"var(--text3)",fontWeight:500,position:"sticky",top:0}}>
           <span>都道府県</span><span style={{textAlign:"right"}}>最低賃金</span><span>施行日</span><span/>
         </div>
@@ -11497,7 +11498,7 @@ function MasterTemplate({templates,setTemplates,data,setData}){
               </div>
             </div>
             {/* 書類リスト */}
-            <div style={{background:"var(--bg)",borderRadius:8,padding:12,marginBottom:12}}>
+            <div className="sec">
               <div style={{fontSize:11,fontWeight:500,color:"var(--text2)",marginBottom:8}}>📄 必要書類（{sel.docs.length}件）</div>
               {sel.docs.length===0?<div style={{fontSize:12,color:"var(--text3)"}}>書類なし</div>:
                 sel.docs.map((d,i)=>(
@@ -11508,7 +11509,7 @@ function MasterTemplate({templates,setTemplates,data,setData}){
                 ))}
             </div>
             {/* ヒアリング */}
-            <div style={{background:"var(--bg)",borderRadius:8,padding:12}}>
+            <div className="sec">
               <div style={{fontSize:11,fontWeight:500,color:"var(--text2)",marginBottom:8}}>📝 ヒアリング項目（{sel.hearing.length}件）</div>
               {sel.hearing.length===0?<div style={{fontSize:12,color:"var(--text3)"}}>項目なし</div>:
                 sel.hearing.map((h,i)=>(
@@ -11529,7 +11530,7 @@ function MasterTemplate({templates,setTemplates,data,setData}){
               </div>
             </div>
             {/* 基本情報 */}
-            <div style={{background:"var(--bg)",borderRadius:8,padding:12,marginBottom:12}}>
+            <div className="sec">
               <div style={{marginBottom:10}}>
                 <div style={{fontSize:10,color:"var(--text3)",marginBottom:3}}>テンプレートID（並び順に影響）</div>
                 <div style={{display:"flex",alignItems:"center",gap:6,flexWrap:"wrap"}}>
@@ -11555,7 +11556,7 @@ function MasterTemplate({templates,setTemplates,data,setData}){
               </div>
             </div>
             {/* 書類編集 */}
-            <div style={{background:"var(--bg)",borderRadius:8,padding:12,marginBottom:12}}>
+            <div className="sec">
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
                 <div style={{fontSize:11,fontWeight:500,color:"var(--text2)"}}>📄 必要書類</div>
                 <button onClick={addDoc} style={{fontSize:10,padding:"3px 8px",borderRadius:4,border:"0.5px solid var(--accent)",background:"var(--accent-bg)",color:"var(--accent-text)",cursor:"pointer"}}>＋追加</button>
@@ -11571,7 +11572,7 @@ function MasterTemplate({templates,setTemplates,data,setData}){
               ))}
             </div>
             {/* ヒアリング編集 */}
-            <div style={{background:"var(--bg)",borderRadius:8,padding:12}}>
+            <div className="sec">
               <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:8}}>
                 <div style={{fontSize:11,fontWeight:500,color:"var(--text2)"}}>📝 ヒアリング項目</div>
                 <button onClick={addHearing} style={{fontSize:10,padding:"3px 8px",borderRadius:4,border:"0.5px solid var(--accent)",background:"var(--accent-bg)",color:"var(--accent-text)",cursor:"pointer"}}>＋追加</button>
@@ -11682,7 +11683,7 @@ function MasterRegistration({data,setData,onNavigateToClient}){
   },[setData]);
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",flexDirection:"column",background:"#eeede8"}}>
+    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",flexDirection:"column",background:"var(--bg)"}}>
       <div style={{display:"flex",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",padding:"0 18px",flexWrap:"wrap"}}>
         {[["office","🏠 事務所設定"],["company","🏢 会社DB"],...(SHOW_DOCS?[["doctype","📁 書類種別"]]:[]),["fee","💴 料金マスタ"],["template","📋 書類テンプレート"],["minwage","📊 最低賃金"]].map(([id,label])=>(
           <button key={id} onClick={()=>setTab(id)}
@@ -13972,7 +13973,7 @@ function App(){
   return(
     <MobileContext.Provider value={isMobile}>
     <LicenseEditContext.Provider value={canEdit}>
-    <div style={{minHeight:"100vh",background:"#eeede8",zoom:isMobile?"1":fs,"--header-h":(baseHeaderH+bannerOffset)+"px"}}>
+    <div style={{minHeight:"100vh",background:"var(--bg)",zoom:isMobile?"1":fs,"--header-h":(baseHeaderH+bannerOffset)+"px"}}>
       {!canEdit&&<style>{".lic-edit-gate{opacity:.45!important;pointer-events:none!important;filter:grayscale(.6)!important;}"}</style>}
       <ConflictConfirmModal info={conflictModalInfo} onResolve={handleConflictResolve}/>
       <RestoreConfirmModal info={restoreModalInfo} onResolve={handleRestoreResolve}/>
@@ -14325,7 +14326,8 @@ function App(){
           return(
           <div style={{display:"flex",gap:3,flex:1,minWidth:0,overflowX:"auto",overflowY:"hidden",alignSelf:"stretch",alignItems:"flex-end"}}>
             {NAV_TABS.map(t=>(
-              <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} onClick={()=>setActiveTab(t.id)}
+              <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} className="nav-tab"
+                onClick={e=>{if(e.detail>0)e.currentTarget.blur();setActiveTab(t.id);}} /* マウスで押したあとに黒い枠を残さない */
                 style={{fontSize:showLabels?12:15,height:36,padding:showLabels?"0 16px":"0 11px",cursor:"pointer",flexShrink:0,whiteSpace:"nowrap",fontFamily:"inherit",
                   borderStyle:"solid",borderWidth:activeTab===t.id?"2.5px 1px 0":"1px 1px 1px",borderRadius:"7px 7px 0 0",
                   borderColor:activeTab===t.id?"var(--accent) rgba(0,0,0,0.14) transparent":"rgba(0,0,0,0.08) rgba(0,0,0,0.08) rgba(0,0,0,0.14)",
@@ -14520,7 +14522,7 @@ function App(){
         </div>
         </div>
         {showStepper&&(
-          <div style={{borderTop:"0.5px solid var(--border)",padding:isMobile?"6px 12px":"6px 24px",position:"relative"}}>
+          <div style={{borderTop:isMobile?"0.5px solid var(--border)":"none",padding:isMobile?"6px 12px":"6px 24px",position:"relative"}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"center",maxWidth:600,margin:"0 auto"}}>
               {[["clients","クライアント登録","1"],["cases","案件登録","2"],["payments","報酬登録","3"]].map(([sid,slabel,snum],i)=>{
                 const cur=["clients","cases","payments"].indexOf(activeTab);
