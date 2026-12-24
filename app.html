@@ -12104,7 +12104,8 @@ const TABS = [
 const NAV_TABS = [{id:"dashboard",label:"ホーム",icon:"home"}, ...TABS];
 
 const FS_KEY = "clavis-note-zoom";
-const FS_OPTIONS = [{label:"小",val:"0.85"},{label:"中",val:"1"},{label:"大",val:"1.15"},{label:"特大",val:"1.3"}];
+// 値（倍率）は変えずに呼び名だけ 小=1・中=1.15・大=1.3。以前の「小」(0.85) は廃止し、保存されていたら標準の 1 で開く
+const FS_OPTIONS = [{label:"小",val:"1"},{label:"中",val:"1.15"},{label:"大",val:"1.3"}];
 
 // 困ったときはFAQ(バックアップメニューから開く)
 const FAQ_ITEMS = [
@@ -12784,15 +12785,15 @@ function App(){
     if(t&&validTabs.includes(t)){localStorage.removeItem('clavis-note-tab');return t;}
     return "dashboard";
   });
-  const [fs,setFs]=useState(()=>localStorage.getItem(FS_KEY)||"1");
+  const [fs,setFs]=useState(()=>{const v=localStorage.getItem(FS_KEY);return FS_OPTIONS.some(o=>o.val===v)?v:"1";});
   // ヘッダー応答性: ヘッダーは App ルートの zoom(fs) 配下で拡大され実効幅が縮むため、
   // 実効幅(=ウィンドウ幅÷ズーム倍率)でタブ/右側コントロールの畳み方を決める。
   const headerZoom=isMobile?1:(parseFloat(fs)||1);
   const headerEffW=winW/headerZoom;
   // タブは文字だけ。狭くなるほど順に畳む: ①事務所名を隠す → ②Drive/バックアップをアイコン化 → ③タブをアイコン化
-  const showOffice=!isMobile&&headerEffW>=1360;   // 事務所名は十分広いときだけ表示
-  const navIconOnly=!isMobile&&headerEffW<1000;   // タブをアイコンのみに
-  const headerCompact=!isMobile&&headerEffW<1200;  // Drive/バックアップをアイコンのみに
+  const showOffice=!isMobile&&headerEffW>=1400;   // 事務所名は十分広いときだけ表示
+  const navIconOnly=!isMobile&&headerEffW<1040;   // タブをアイコンのみに
+  const headerCompact=!isMobile&&headerEffW<1240;  // Drive/バックアップをアイコンのみに
   const [showBackup,setShowBackup]=useState(false);
   const [showBackupAdvanced,setShowBackupAdvanced]=useState(false);
   const [showFaq,setShowFaq]=useState(false);
@@ -14353,10 +14354,11 @@ function App(){
           {stepperTab&&!stepperVisible&&!isMobile&&<button onClick={toggleStepper} title="ワークフローガイドを表示" style={{fontSize:10,padding:"3px 8px",borderRadius:5,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text3)",opacity:0.7}}>① ② ③</button>}
           {/* フォントサイズ */}
           {/* 文字の代わりに「A」の大きさで段階を見せる（値と保存キーは従来のまま） */}
-          {!isMobile&&<div role="group" aria-label="文字の大きさ" title="文字の大きさ" style={{display:"flex",alignItems:"flex-end",gap:2,background:"#eeede8",borderRadius:6,padding:2}}>
+          {!isMobile&&<div role="group" aria-label="文字サイズ" style={{display:"flex",alignItems:"center",gap:2,background:"#eeede8",borderRadius:6,padding:2,flexShrink:0}}>
+            {headerEffW>=800&&<span style={{fontSize:11,color:"var(--text2)",padding:"0 4px 0 7px",whiteSpace:"nowrap"}}>文字サイズ</span>}
             {FS_OPTIONS.map((o,i)=>(
-              <button key={o.val} onClick={()=>setFs(o.val)} title={"文字の大きさ："+o.label} aria-label={"文字の大きさ："+o.label} aria-pressed={fs===o.val}
-                style={{fontSize:[10,12,14,16][i]||12,width:24,height:22,padding:0,lineHeight:1,borderRadius:4,border:"none",cursor:"pointer",
+              <button key={o.val} onClick={()=>setFs(o.val)} title={"文字サイズ："+o.label} aria-label={"文字サイズ："+o.label} aria-pressed={fs===o.val}
+                style={{fontSize:[11,14,17][i]||12,width:24,height:22,padding:0,lineHeight:1,borderRadius:4,border:"none",cursor:"pointer",
                   display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit",
                   background:fs===o.val?"var(--accent-bg)":"transparent",
                   color:fs===o.val?"var(--accent-text)":"var(--text3)",
