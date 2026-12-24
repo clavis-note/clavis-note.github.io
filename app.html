@@ -12332,7 +12332,6 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
   const titleS={fontSize:isMobile?20:22,fontWeight:700,color:"#1a1a1a",marginBottom:8};
   const primaryBtn={width:"100%",padding:"13px 0",fontSize:15,fontWeight:600,color:"#fff",background:"#378ADD",border:"none",borderRadius:8,cursor:"pointer"};
   const ghostBtn={width:"100%",padding:"12px 0",fontSize:14,fontWeight:500,color:"#666",background:"transparent",border:"0.5px solid #E8E6E0",borderRadius:8,cursor:"pointer"};
-  const device=isMobile?"この端末":"このパソコン";
 
   if(checking) return <div style={{fontSize:13,color:"#666",textAlign:"center",padding:"24px 0"}}>Google ドライブとの連携を確認しています…</div>;
 
@@ -12347,10 +12346,9 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
 
   const connecting=phase==="connecting";
   const points=[
-    ["💻",<React.Fragment>入力したお客様や案件の情報は、<strong>今お使いの{device}にだけ</strong>保存されます。別の{isMobile?"端末":"パソコン"}やブラウザで開いても出てきません。</React.Fragment>],
-    ["⚠️",<React.Fragment>ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えます</strong>。</React.Fragment>],
+    ["💻",<React.Fragment>入力した情報は、Clavis Note のサーバーには保存されません。<strong>今お使いのブラウザの中にだけ</strong>保存されています。そのため、ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えてしまいます</strong>。</React.Fragment>],
     ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、<strong>自動でバックアップ</strong>が取れるようになります。</React.Fragment>],
-    ["🔒",<React.Fragment>Clavis Note の運営がデータを見たり、お預かりしたりすることはありません。</React.Fragment>],
+    ["🔒",<React.Fragment>バックアップの保存先はご自身の Google ドライブなので、Clavis Note の運営が中身を見ることはありません。</React.Fragment>],
   ];
   return (<React.Fragment>
     <div style={titleS}>💾 データの守り方</div>
