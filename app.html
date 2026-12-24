@@ -323,35 +323,35 @@ const EXPENSE_PRESETS = [
 
 // 最低賃金マスター（localStorageで永続化、10月改定時に更新）
 // 出典: 厚生労働省 地域別最低賃金 https://www.mhlw.go.jp/stf/seisakunitsuite/bunya/koyou_roudou/roudoukijun/minimumichiran/
-// 令和7年度（2025年10月〜）版。発効日は都道府県により異なる（10月〜翌3月に順次発効）
+// 令和8年度（2026年10月〜）版。発効日は都道府県により異なる（10月〜12月に順次発効）
 const MIN_WAGE_KEY = "clavis-note-minwage";
 const DEFAULT_MIN_WAGES = [
-  {pref:"北海道",wage:1075,effective:"2025-10-04"},{pref:"青森県",wage:1029,effective:"2025-11-21"},
-  {pref:"岩手県",wage:1031,effective:"2025-12-01"},{pref:"宮城県",wage:1038,effective:"2025-10-04"},
-  {pref:"秋田県",wage:1031,effective:"2026-03-31"},{pref:"山形県",wage:1032,effective:"2025-12-23"},
-  {pref:"福島県",wage:1033,effective:"2026-01-01"},{pref:"茨城県",wage:1074,effective:"2025-10-12"},
-  {pref:"栃木県",wage:1068,effective:"2025-10-01"},{pref:"群馬県",wage:1063,effective:"2026-03-01"},
-  {pref:"埼玉県",wage:1141,effective:"2025-11-01"},{pref:"千葉県",wage:1140,effective:"2025-10-03"},
-  {pref:"東京都",wage:1226,effective:"2025-10-03"},{pref:"神奈川県",wage:1225,effective:"2025-10-04"},
-  {pref:"新潟県",wage:1050,effective:"2025-10-02"},{pref:"富山県",wage:1062,effective:"2025-10-12"},
-  {pref:"石川県",wage:1054,effective:"2025-10-08"},{pref:"福井県",wage:1053,effective:"2025-10-08"},
-  {pref:"山梨県",wage:1052,effective:"2025-12-01"},{pref:"長野県",wage:1061,effective:"2025-10-03"},
-  {pref:"岐阜県",wage:1065,effective:"2025-10-18"},{pref:"静岡県",wage:1097,effective:"2025-11-01"},
-  {pref:"愛知県",wage:1140,effective:"2025-10-18"},{pref:"三重県",wage:1087,effective:"2025-11-21"},
-  {pref:"滋賀県",wage:1080,effective:"2025-10-05"},{pref:"京都府",wage:1122,effective:"2025-11-21"},
-  {pref:"大阪府",wage:1177,effective:"2025-10-16"},{pref:"兵庫県",wage:1116,effective:"2025-10-04"},
-  {pref:"奈良県",wage:1051,effective:"2025-11-16"},{pref:"和歌山県",wage:1045,effective:"2025-11-01"},
-  {pref:"鳥取県",wage:1030,effective:"2025-10-04"},{pref:"島根県",wage:1033,effective:"2025-11-17"},
-  {pref:"岡山県",wage:1047,effective:"2025-12-01"},{pref:"広島県",wage:1085,effective:"2025-11-01"},
-  {pref:"山口県",wage:1043,effective:"2025-10-16"},{pref:"徳島県",wage:1046,effective:"2026-01-01"},
-  {pref:"香川県",wage:1036,effective:"2025-10-18"},{pref:"愛媛県",wage:1033,effective:"2025-12-01"},
-  {pref:"高知県",wage:1023,effective:"2025-12-01"},{pref:"福岡県",wage:1057,effective:"2025-11-16"},
-  {pref:"佐賀県",wage:1030,effective:"2025-11-21"},{pref:"長崎県",wage:1031,effective:"2025-12-01"},
-  {pref:"熊本県",wage:1034,effective:"2026-01-01"},{pref:"大分県",wage:1035,effective:"2026-01-01"},
-  {pref:"宮崎県",wage:1023,effective:"2025-11-16"},{pref:"鹿児島県",wage:1026,effective:"2025-11-01"},
-  {pref:"沖縄県",wage:1023,effective:"2025-12-01"},
+  {pref:"北海道",wage:1131,effective:"2026-10-01"},{pref:"青森県",wage:1090,effective:"2026-10-29"},
+  {pref:"岩手県",wage:1090,effective:"2026-12-01"},{pref:"宮城県",wage:1098,effective:"2026-10-01"},
+  {pref:"秋田県",wage:1090,effective:"2026-10-14"},{pref:"山形県",wage:1092,effective:"2026-10-30"},
+  {pref:"福島県",wage:1094,effective:"2026-10-16"},{pref:"茨城県",wage:1136,effective:"2026-10-18"},
+  {pref:"栃木県",wage:1125,effective:"2026-10-01"},{pref:"群馬県",wage:1120,effective:"2026-10-03"},
+  {pref:"埼玉県",wage:1196,effective:"2026-10-01"},{pref:"千葉県",wage:1195,effective:"2026-10-01"},
+  {pref:"東京都",wage:1280,effective:"2026-10-01"},{pref:"神奈川県",wage:1279,effective:"2026-10-01"},
+  {pref:"新潟県",wage:1108,effective:"2026-10-01"},{pref:"富山県",wage:1119,effective:"2026-10-01"},
+  {pref:"石川県",wage:1113,effective:"2026-10-03"},{pref:"福井県",wage:1112,effective:"2026-10-04"},
+  {pref:"山梨県",wage:1113,effective:"2026-11-01"},{pref:"長野県",wage:1117,effective:"2026-10-02"},
+  {pref:"岐阜県",wage:1121,effective:"2026-10-01"},{pref:"静岡県",wage:1154,effective:"2026-10-15"},
+  {pref:"愛知県",wage:1195,effective:"2026-10-01"},{pref:"三重県",wage:1143,effective:"2026-10-01"},
+  {pref:"滋賀県",wage:1136,effective:"2026-10-03"},{pref:"京都府",wage:1180,effective:"2026-11-16"},
+  {pref:"大阪府",wage:1231,effective:"2026-10-01"},{pref:"兵庫県",wage:1172,effective:"2026-10-01"},
+  {pref:"奈良県",wage:1107,effective:"2026-10-04"},{pref:"和歌山県",wage:1101,effective:"2026-10-03"},
+  {pref:"鳥取県",wage:1090,effective:"2026-10-03"},{pref:"島根県",wage:1092,effective:"2026-10-10"},
+  {pref:"岡山県",wage:1104,effective:"2026-10-02"},{pref:"広島県",wage:1141,effective:"2026-10-11"},
+  {pref:"山口県",wage:1101,effective:"2026-10-08"},{pref:"徳島県",wage:1103,effective:"2026-11-01"},
+  {pref:"香川県",wage:1092,effective:"2026-10-01"},{pref:"愛媛県",wage:1093,effective:"2026-11-01"},
+  {pref:"高知県",wage:1086,effective:"2026-10-29"},{pref:"福岡県",wage:1114,effective:"2026-10-04"},
+  {pref:"佐賀県",wage:1095,effective:"2026-11-15"},{pref:"長崎県",wage:1087,effective:"2026-11-02"},
+  {pref:"熊本県",wage:1092,effective:"2026-12-01"},{pref:"大分県",wage:1096,effective:"2026-11-01"},
+  {pref:"宮崎県",wage:1085,effective:"2026-10-24"},{pref:"鹿児島県",wage:1090,effective:"2026-10-25"},
+  {pref:"沖縄県",wage:1086,effective:"2026-12-02"},
 ];
-const MIN_WAGE_VERSION = "2025-10"; // バージョン管理（年度が変わったら更新）
+const MIN_WAGE_VERSION = "2026-10"; // バージョン管理（年度が変わったら更新）
 const MIN_WAGE_VER_KEY = "clavis-note-minwage-ver";
 function loadMinWages(){
   try{
@@ -11211,7 +11211,7 @@ function MasterMinWage({data,setData}){
     saveMinWages(next);
   }
   function handleBulkUpdate(){
-    const input=prompt("一括更新: 新しい施行日を入力してください（例: 2025-10-01）");
+    const input=prompt("一括更新: 新しい施行日を入力してください（例: 2027-10-01）");
     if(!input)return;
     const rate=prompt("一律引上額を入力してください（例: 50）");
     if(!rate)return;
@@ -11229,21 +11229,21 @@ function MasterMinWage({data,setData}){
         <button onClick={handleBulkUpdate} style={{fontSize:11,padding:"4px 12px",borderRadius:5,border:"0.5px solid var(--accent)",background:"var(--accent-bg)",color:"var(--accent-text)",cursor:"pointer"}}>一括更新</button>
       </div>
       <div style={{background:"#fff",border:"0.5px solid var(--border)",borderRadius:10,overflow:"hidden",maxHeight:"calc(100vh - 180px)",overflowY:"auto"}}>
-        <div style={{display:"grid",gridTemplateColumns:"100px 90px 120px 60px",padding:"8px 16px",background:"var(--bg2)",fontSize:10,color:"var(--text3)",fontWeight:500,position:"sticky",top:0}}>
+        <div style={{display:"grid",gridTemplateColumns:"minmax(52px,88px) minmax(54px,80px) minmax(104px,112px) 30px",columnGap:14,padding:"8px 16px",background:"var(--bg2)",fontSize:10,color:"var(--text3)",fontWeight:500,position:"sticky",top:0}}>
           <span>都道府県</span><span style={{textAlign:"right"}}>最低賃金</span><span>施行日</span><span/>
         </div>
         {list.map((w,i)=>(
-          <div key={w.pref} style={{display:"grid",gridTemplateColumns:"100px 90px 120px 60px",padding:"6px 16px",borderTop:"0.5px solid rgba(0,0,0,0.06)",alignItems:"center"}}>
+          <div key={w.pref} style={{display:"grid",gridTemplateColumns:"minmax(52px,88px) minmax(54px,80px) minmax(104px,112px) 30px",columnGap:14,padding:"6px 16px",borderTop:"0.5px solid rgba(0,0,0,0.06)",alignItems:"center"}}>
             <span style={{fontSize:12}}>{w.pref}</span>
             {editIdx===i?(
               <>
-                <input type="number" defaultValue={w.wage} style={{...inputS,width:80}}
+                <input type="number" defaultValue={w.wage} style={{...inputS,width:"100%",boxSizing:"border-box"}}
                   onBlur={e=>handleSave(i,e.target.value,w.effective)}
                   onKeyDown={e=>e.key==="Enter"&&e.target.blur()}/>
                 {/* DateInput onChange は onBlur 起点なので handleSave+編集解除を一括実行（値未変更でblurした場合は ✓ ボタンで解除） */}
                 <DateInput max="9999-12-31" min="1900-01-01" value={w.effective||""}
                   onChange={v=>{handleSave(i,w.wage,v);setEditIdx(null);}}
-                  style={{...inputS,width:110,textAlign:"left"}}/>
+                  style={{...inputS,width:"100%",boxSizing:"border-box",textAlign:"left"}}/>
                 <button onClick={()=>setEditIdx(null)} style={{fontSize:10,padding:"2px 6px",borderRadius:3,border:"0.5px solid var(--border)",background:"transparent",color:"var(--text3)",cursor:"pointer"}}>✓</button>
               </>
             ):(
