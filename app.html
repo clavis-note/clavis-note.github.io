@@ -453,6 +453,21 @@ function saveAccessToken(response){
   }
 }
 
+// 「データの守り方」（Drive につなぐ／あとで）を選んだかの記録。
+// Drive連携は端末ごとなので、同期される office 等ではなくこの端末の localStorage に持つ。
+//   なし                 -> まだ選んでいない
+//   "linking"            -> 使用中の人が「つなぐ」を押し、Googleの画面から戻るのを待っている
+//   "linking-onboarding" -> 同上（初回セットアップの途中。戻ったら続きから再開する）
+//   "later"              -> 「あとで設定する」を選んだ
+//   "linked"             -> この端末で連携できた
+const DATA_GUARD_KEY = "clavis-data-guard";
+function readDataGuard(){
+  try{ return localStorage.getItem(DATA_GUARD_KEY); }catch(e){ return null; }
+}
+function writeDataGuard(v){
+  try{ localStorage.setItem(DATA_GUARD_KEY, v); }catch(e){ console.warn("writeDataGuard failed:",e); }
+}
+
 // 保存済みトークンが期限内か（期限情報がある場合のみ判定）
 function isStoredTokenFresh(){
   const exp = localStorage.getItem("clavis-google-token-expires");
@@ -12299,12 +12314,92 @@ function LicenseGate({isMobile,reason,onVerified,onClose}){
   );
 }
 
-// ⑨-A オンボーディング画面（初回起動時のフルスクリーン3画面）。
-//  画面①ライセンス認証（必須・LicenseGate のロジックを流用）→ 画面②事務所情報（任意・スキップ可）→ 画面③完了。
+// 「データの守り方」の中身。オンボーディングと、使用中で未連携の人への一度だけの画面で共用する。
+//  つなぐことは強制しない。「知らなかった」をなくすのが目的なので、どちらかは必ず選んでもらう。
+//  firstTime: 初回セットアップ中（空のDriveに保存先を作る確認への案内を添える。使用中の人には誤解のもとなので出さない）
+//  checking: 連携できたかを確認中 / retry: 「つなぐ」を押したが連携できずに戻ってきた
+function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,onDone,doneLabel}){
+  const [phase,setPhase]=useState("choose"); // choose / connecting / later
+  // Googleの画面から「戻る」で復帰した時・画面遷移が始まらなかった時に、ボタンを押せる状態へ戻す
+  useEffect(()=>{
+    if(phase!=="connecting") return;
+    const back=()=>setPhase("choose");
+    const timer=setTimeout(back,10000);
+    window.addEventListener("pageshow",back);
+    return ()=>{ clearTimeout(timer); window.removeEventListener("pageshow",back); };
+  },[phase]);
+
+  const titleS={fontSize:isMobile?20:22,fontWeight:700,color:"#1a1a1a",marginBottom:8};
+  const primaryBtn={width:"100%",padding:"13px 0",fontSize:15,fontWeight:600,color:"#fff",background:"#378ADD",border:"none",borderRadius:8,cursor:"pointer"};
+  const ghostBtn={width:"100%",padding:"12px 0",fontSize:14,fontWeight:500,color:"#666",background:"transparent",border:"0.5px solid #E8E6E0",borderRadius:8,cursor:"pointer"};
+  const device=isMobile?"この端末":"このパソコン";
+
+  if(checking) return <div style={{fontSize:13,color:"#666",textAlign:"center",padding:"24px 0"}}>Google ドライブとの連携を確認しています…</div>;
+
+  if(phase==="later") return (<React.Fragment>
+    <div style={titleS}>💾 手動で控えを取るには</div>
+    <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
+      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、控えのファイルを保存できます。<br/>
+      Google ドライブにも、同じ「💾」からいつでもつなげます。
+    </div>
+    <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
+  </React.Fragment>);
+
+  const connecting=phase==="connecting";
+  const points=[
+    ["💻",<React.Fragment>お客様や案件のデータは、<strong>{device}（ブラウザ）の中</strong>にあります。</React.Fragment>],
+    ["⚠️",<React.Fragment>ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えます</strong>。</React.Fragment>],
+    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>につなぐと、自動で控えが取られます。</React.Fragment>],
+    ["🔒",<React.Fragment>Clavis Note の運営がデータを見たり、お預かりしたりすることはありません。</React.Fragment>],
+  ];
+  return (<React.Fragment>
+    <div style={titleS}>💾 データの守り方</div>
+    <div style={{fontSize:13,color:"#666",lineHeight:1.7,marginBottom:16}}>大切なデータを失わないために、はじめにお選びください。</div>
+    <div style={{background:"#F2F0EB",borderRadius:8,padding:"12px 14px",marginBottom:18}}>
+      {points.map(([icon,text],i)=>(
+        <div key={i} style={{display:"flex",gap:10,fontSize:13,color:"#444",lineHeight:1.7,marginTop:i?8:0}}>
+          <span style={{flexShrink:0}}>{icon}</span><span>{text}</span>
+        </div>
+      ))}
+    </div>
+    {retry&&!connecting&&<div role="alert" style={{fontSize:12,color:"#A32D2D",lineHeight:1.7,marginBottom:12}}>まだ Google ドライブにつながっていません。もう一度つなぐか、「あとで設定する」を選んでください。</div>}
+    <button disabled={connecting} onClick={()=>{ setPhase("connecting"); onConnect(); }} style={{...primaryBtn,background:connecting?"#9CC4EC":"#378ADD",cursor:connecting?"default":"pointer"}}>{connecting?"Google の画面を開いています…":"Google ドライブにつなぐ"}</button>
+    <button disabled={connecting} onClick={()=>{ setPhase("later"); onLater(); }} style={{...ghostBtn,marginTop:10,opacity:connecting?0.5:1}}>あとで設定する</button>
+    {firstTime&&<div style={{fontSize:11,color:"#999",lineHeight:1.7,marginTop:14}}>
+      つないだあとに確認の画面が出たら、Clavis Note をはじめて使う方は［OK］を押してください。
+    </div>}
+  </React.Fragment>);
+}
+
+// 使用中で未連携の人に「データの守り方」を一度だけ出す画面。
+//  閉じるボタンも背景タップも置かない。Tabキー等で後ろの画面に触れないよう #root を inert にする。
+function DataGuardModal(props){
+  useEffect(()=>{
+    const root=document.getElementById("root");
+    if(!root) return;
+    root.inert=true;
+    return ()=>{ root.inert=false; };
+  },[]);
+  return ReactDOM.createPortal(
+    <div role="dialog" aria-modal="true" aria-label="データの守り方" style={{position:"fixed",inset:0,zIndex:100000,background:"rgba(0,0,0,0.5)",display:"flex",padding:props.isMobile?20:24,overflowY:"auto"}}>
+      <div style={{margin:"auto",maxWidth:480,width:"100%",background:"#fff",border:"0.5px solid #E8E6E0",borderRadius:16,padding:props.isMobile?"28px 22px":"36px 32px",boxShadow:"0 8px 30px rgba(0,0,0,0.08)"}}>
+        <DataGuardChoice {...props}/>
+      </div>
+    </div>,
+    document.body
+  );
+}
+
+// ⑨-A オンボーディング画面（初回起動時のフルスクリーン4画面）。
+//  画面①ライセンス認証（必須・LicenseGate のロジックを流用）→ 画面②事務所情報（任意・スキップ可）
+//  → 画面③データの守り方（つなぐ／あとで の選択は必須）→ 画面④完了。
 //  表示するか否かは App 側で判定（新規端末＝既存データ無し ∧ onboarding_completed 未セット）。
-//  完了フラグは画面③で「はい/いいえ」を選んだ時点でセット＝2回目以降は表示しない。
-function OnboardingFlow({isMobile,licenseAlreadyValid,office,onLicenseVerified,onSaveOffice,onComplete}){
-  const [step,setStep]=useState(licenseAlreadyValid?2:1);
+//  完了フラグは画面④で「はい/いいえ」を選んだ時点でセット＝2回目以降は表示しない。
+//  resume: 画面③の「つなぐ」でGoogleの画面へ移り、戻ってきたところ（画面③から再開する）。
+function OnboardingFlow({isMobile,licenseAlreadyValid,office,resume,driveSignedIn,driveChecking,onLicenseVerified,onSaveOffice,onDriveConnect,onDriveLater,onComplete}){
+  const [step,setStep]=useState(resume?3:(licenseAlreadyValid?2:1));
+  // 連携できていれば画面③は選択済み扱いで完了画面へ
+  useEffect(()=>{ if(step===3&&driveSignedIn) setStep(4); },[step,driveSignedIn]);
   // 画面①
   const [key,setKey]=useState("");
   const [err,setErr]=useState("");
@@ -12340,7 +12435,7 @@ function OnboardingFlow({isMobile,licenseAlreadyValid,office,onLicenseVerified,o
       <div style={cardS}>
         {/* 進捗インジケータ */}
         <div style={{display:"flex",gap:7,justifyContent:"center",marginBottom:24}}>
-          {[1,2,3].map(n=>(
+          {[1,2,3,4].map(n=>(
             <div key={n} style={{width:n===step?22:7,height:7,borderRadius:4,background:n===step?"#378ADD":(n<step?"#9CC4EC":"#E0DED7"),transition:"all 0.2s"}}/>
           ))}
         </div>
@@ -12381,7 +12476,12 @@ function OnboardingFlow({isMobile,licenseAlreadyValid,office,onLicenseVerified,o
           <button onClick={()=>setStep(3)} style={{...ghostBtn,marginTop:10}}>あとで設定する</button>
         </React.Fragment>)}
 
-        {step===3&&(<React.Fragment>
+        {step===3&&(
+          <DataGuardChoice isMobile={isMobile} firstTime checking={driveSignedIn||(resume&&driveChecking)} retry={resume}
+            onConnect={onDriveConnect} onLater={onDriveLater} onDone={()=>setStep(4)} doneLabel="次へ"/>
+        )}
+
+        {step===4&&(<React.Fragment>
           <div style={{textAlign:"center"}}>
             <div style={{fontSize:42,marginBottom:6}}>🎉</div>
             <div style={{fontSize:isMobile?20:22,fontWeight:700,color:"#1a1a1a",marginBottom:10}}>Clavis Note へようこそ</div>
@@ -12617,6 +12717,13 @@ function App(){
   const [gdriveSyncing,setGdriveSyncing]=useState(false);
   const [gdriveLastSync,setGdriveLastSync]=useState(()=>localStorage.getItem("clavis-gdrive-last-sync")||null);
   const [showAuthBanner,setShowAuthBanner]=useState(false);
+  // この端末がDriveに連携できているかの起動時確認: pending(確認前) / linked / unlinked(未連携と確定) / unknown(通信断で不明)
+  const [driveCheck,setDriveCheck]=useState("pending");
+  const [dataGuard,_setDataGuard]=useState(readDataGuard);
+  const setDataGuard=useCallback((v)=>{ writeDataGuard(v); _setDataGuard(v); },[]);
+  const [resumeOnboarding,setResumeOnboarding]=useState(()=>readDataGuard()==="linking-onboarding");
+  const [showDataGuard,setShowDataGuard]=useState(false);
+  const [guardNoticeClosed,setGuardNoticeClosed]=useState(false);
   // ライセンス起動ゲート: checking(検証中) / valid(全機能) / readonly(閲覧+事件簿のみ) / gate(ハードブロック)
   const [licenseState,setLicenseState]=useState("checking");
   const [licenseReason,setLicenseReason]=useState(null);
@@ -12967,7 +13074,7 @@ function App(){
       const savedToken = localStorage.getItem("clavis-google-token");
       if (savedToken && isStoredTokenFresh()){
         googleAccessToken = savedToken;
-        if(!cancelled){ setGdriveSignedIn(true); setShowAuthBanner(false); }
+        if(!cancelled){ setGdriveSignedIn(true); setShowAuthBanner(false); setDriveCheck("linked"); }
         console.log("[auth] cached access token fresh, signed in without worker call");
         return;
       }
@@ -12976,6 +13083,7 @@ function App(){
         await refreshAccessTokenSilently();
         if (cancelled) return;
         setGdriveSignedIn(true);
+        setDriveCheck("linked");
         localStorage.removeItem("clavis-pending-reauth");
         setShowAuthBanner(false);
         logSyncEvent("auth","worker-token-on-boot-success");
@@ -12987,6 +13095,7 @@ function App(){
         if (cancelled) return;
         googleAccessToken = null;
         setGdriveSignedIn(false);
+        setDriveCheck(e && e.code === "not_linked" ? "unlinked" : "unknown");
         if (e && e.code === "not_linked"){
           // 未連携 or 更新トークン失効 → 一度だけ再連携を促す
           localStorage.setItem("clavis-pending-reauth","1");
@@ -13682,8 +13791,36 @@ function App(){
   // 押し下げる。これを怠ると readonly バナーがヘッダー/コンテンツ上部に被さり、
   // 事件簿エクスポートボタン等が画面外に見切れる。全バナー(readonly/auth/swUpdate)を加算。
   const BANNER_H = isMobile?40:48;
-  const bannerOffset = ((licenseState==="readonly"?1:0)+(showAuthBanner?1:0)+(swUpdateReady?1:0)+(wipedNotice?1:0))*BANNER_H;
+  // 「あとで」を選んだ人には、つないだことが無いのに「セッションが切れました」と出る代わりに、
+  // クライアントか案件が1件以上ある時だけ「データはこの端末の中だけ」と知らせる（✕で次の起動まで閉じる）。
+  const hasBusinessData = (data.clients||[]).length>0 || (data.cases||[]).length>0;
+  const driveUnlinked = !gdriveSignedIn && (driveCheck==="linked"||driveCheck==="unlinked"); // 通信断で不明な間は含めない
+  const showGuardNotice = driveUnlinked && dataGuard==="later" && hasBusinessData && !guardNoticeClosed;
+  const showReauthBanner = showAuthBanner && dataGuard!=="later";
+  const driveBannerH = (showGuardNotice||showReauthBanner)?BANNER_H:0;
+  const bannerOffset = driveBannerH+((licenseState==="readonly"?1:0)+(swUpdateReady?1:0)+(wipedNotice?1:0))*BANNER_H;
   const baseHeaderH = showStepper?86:52;
+
+  // ⑨-A オンボーディング: 新規端末（この端末に既存データ無し）かつ未完了なら、
+  //   ライセンス認証→事務所情報→データの守り方→完了 の4画面を表示。判定軸 = bootHadData（useMemoで起動時に1度確定）。
+  //   既存ユーザー（bootHadData=true）には絶対出さない＝フラグ未保持の既存ユーザーも grandfather。
+  //   例外は「データの守り方」からGoogleの画面へ移って戻ってきた時だけ（読み込み直しになるので続きから再開）。
+  //   画面①の認証成功で licenseState は valid になるが、完了フラグが立つまでこの分岐は維持される。
+  const needsOnboarding = (!bootHadData && !(data.office && data.office.onboarding_completed)) || (resumeOnboarding && licenseState==="valid");
+
+  // 連携できたら「選択済み」。オンボーディング中は完了画面を出し終えるまで書き換えない（再開の目印を残す）
+  useEffect(()=>{
+    if(gdriveSignedIn && !needsOnboarding && dataGuard!=="linked") setDataGuard("linked");
+  },[gdriveSignedIn,needsOnboarding,dataGuard,setDataGuard]);
+
+  // 使用中の人への「データの守り方」: ライセンス有効・この端末が未連携・まだ選んでいない時に一度だけ
+  useEffect(()=>{
+    if(gdriveSignedIn){ setShowDataGuard(false); return; }
+    if(licenseState!=="valid" || needsOnboarding) return;
+    const notChosen = !dataGuard && driveCheck==="unlinked";
+    const cameBackUnlinked = dataGuard==="linking" && (driveCheck==="unlinked"||driveCheck==="unknown");
+    if(notChosen||cameBackUnlinked) setShowDataGuard(true);
+  },[licenseState,needsOnboarding,driveCheck,gdriveSignedIn,dataGuard]);
 
   // ライセンス起動ゲート（論点3）。全hook呼び出し後・メインreturn前で分岐。
   if(licenseState==="checking"){
@@ -13693,17 +13830,17 @@ function App(){
       </div>
     );
   }
-  // ⑨-A オンボーディング: 新規端末（この端末に既存データ無し）かつ未完了なら、
-  //   ライセンス認証→事務所情報→完了 の3画面を表示。判定軸 = bootHadData（useMemoで起動時に1度確定）。
-  //   既存ユーザー（bootHadData=true）には絶対出さない＝フラグ未保持の既存ユーザーも grandfather。
-  //   画面①の認証成功で licenseState は valid になるが、完了フラグが立つまでこの分岐は維持される。
-  const needsOnboarding = !bootHadData && !(data.office && data.office.onboarding_completed);
   if(needsOnboarding){
     return (
       <OnboardingFlow
         isMobile={isMobile}
         licenseAlreadyValid={licenseState==="valid"}
         office={data.office}
+        resume={resumeOnboarding}
+        driveSignedIn={gdriveSignedIn}
+        driveChecking={driveCheck==="pending"}
+        onDriveConnect={()=>{ setDataGuard("linking-onboarding"); handleGdriveSignIn(); }}
+        onDriveLater={()=>setDataGuard("later")}
         onLicenseVerified={(k,p)=>{
           // 認証成功時点ではまだ licenseState!=='valid'（=!canEdit）→ ガード除外で _setData
           _setData(d=>({...d,office:{...(d.office||{}),license_key:k}}));
@@ -13717,6 +13854,7 @@ function App(){
         onComplete={(wantsTour)=>{
           // 「はい」→ ツアー起動。「いいえ」→ ツアーは完了扱い（次回も再表示しない）。
           _setData(d=>({...d,office:{...(d.office||{}),onboarding_completed:true,...(wantsTour?{}:{tour_completed:true})}}));
+          setResumeOnboarding(false);
           if(wantsTour){ startTour(); }
         }}
       />
@@ -13809,8 +13947,62 @@ function App(){
           }}
         />
       )}
+      {showDataGuard&&(
+        <DataGuardModal isMobile={isMobile} retry={dataGuard==="linking"}
+          onConnect={()=>{ setDataGuard("linking"); handleGdriveSignIn(); }}
+          onLater={()=>setDataGuard("later")}
+          onDone={()=>setShowDataGuard(false)} doneLabel="わかりました"/>
+      )}
+      {/* 「あとで」を選んだ人への未連携のお知らせ（認証切れバナーと同じ位置。同時には出ない） */}
+      {showGuardNotice&&(
+        <div style={{
+          background:"#FCE9E9",
+          borderBottom:"1px solid #E0A3A3",
+          color:"#7A2424",
+          padding:isMobile?"8px 12px":"10px 16px",
+          display:"flex",
+          alignItems:"center",
+          gap:isMobile?8:12,
+          fontSize:isMobile?12:13,
+          minHeight:isMobile?40:48,
+          position:"sticky",
+          top:(licenseState==="readonly"?BANNER_H:0),
+          zIndex:200,
+          boxShadow:"0 1px 3px rgba(0,0,0,0.06)"
+        }}>
+          <span style={{fontSize:isMobile?14:16,flexShrink:0}}>⚠️</span>
+          <span style={{flex:1,lineHeight:1.4}}>
+            {isMobile?"データはこの端末の中だけです":"データは今、このパソコンの中だけにあります。履歴やキャッシュを消すと一緒に消えます"}
+          </span>
+          <button onClick={handleGdriveSignIn} style={{
+            fontSize:isMobile?11:12,
+            padding:isMobile?"4px 10px":"5px 14px",
+            borderRadius:6,
+            border:"none",
+            background:"#A32D2D",
+            color:"#fff",
+            cursor:"pointer",
+            fontWeight:600,
+            whiteSpace:"nowrap",
+            flexShrink:0
+          }}>{isMobile?"つなぐ":"Google ドライブにつなぐ"}</button>
+          <button onClick={()=>setGuardNoticeClosed(true)} title="閉じる" aria-label="閉じる" style={{
+            fontSize:16,
+            width:24,
+            height:24,
+            padding:0,
+            borderRadius:4,
+            border:"none",
+            background:"transparent",
+            color:"#7A2424",
+            cursor:"pointer",
+            flexShrink:0,
+            opacity:0.6
+          }}>✕</button>
+        </div>
+      )}
       {/* 認証切れバナー（最上部、ヘッダーの上） */}
-      {showAuthBanner&&(
+      {showReauthBanner&&(
         <div style={{
           background:"#FFF4E0",
           borderBottom:"1px solid #E8B866",
@@ -13868,7 +14060,7 @@ function App(){
           fontSize:isMobile?12:13,
           minHeight:isMobile?40:48,
           position:"sticky",
-          top:(licenseState==="readonly"?BANNER_H:0)+(showAuthBanner?BANNER_H:0),
+          top:(licenseState==="readonly"?BANNER_H:0)+driveBannerH,
           zIndex:199,
           boxShadow:"0 1px 3px rgba(0,0,0,0.06)"
         }}>
@@ -13930,7 +14122,7 @@ function App(){
           fontSize:isMobile?12:13,
           minHeight:isMobile?40:48,
           position:"sticky",
-          top:(licenseState==="readonly"?BANNER_H:0)+(showAuthBanner?BANNER_H:0)+(swUpdateReady?BANNER_H:0),
+          top:(licenseState==="readonly"?BANNER_H:0)+driveBannerH+(swUpdateReady?BANNER_H:0),
           zIndex:198,
           boxShadow:"0 1px 3px rgba(0,0,0,0.06)"
         }}>
@@ -14082,7 +14274,9 @@ function App(){
             const ago=lastSyncDate?Math.max(0,Math.round((Date.now()-lastSyncDate.getTime())/60000)):null;
             const agoLabel=ago==null?"":ago<1?"たった今":ago<60?`${ago}分前`:ago<1440?`${Math.round(ago/60)}時間前`:`${Math.round(ago/1440)}日前`;
             const isOk=gdriveSignedIn;
-            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):"Drive未連携 — タップで再連携";
+            // 「あとで」を選んだ人・データがあるのに未連携の人には赤で強く出す
+            const isAlert=driveUnlinked&&(dataGuard==="later"||hasBusinessData);
+            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データの控えが自動で取られていません。タップで連携":"Drive未連携 — タップで再連携";
             const label=gdriveSyncing?"同期中":isOk?(gdriveLastSync?agoLabel:"未同期"):"未連携";
             const icon=gdriveSyncing?"🔄":isOk?"✅":"⚠️";
             const showSyncTip=()=>{const t=document.getElementById("toast");if(t){t.textContent=title;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2500);}};
@@ -14091,10 +14285,10 @@ function App(){
             return(
               <Tag {...tagProps} title={title}
                 style={{fontSize:11,padding:"4px 10px",borderRadius:6,
-                  border:isOk?"0.5px solid #B5D4F4":"0.5px solid #E8B866",
-                  background:isOk?"#E6F1FB":"#FFF4E0",
-                  color:isOk?"#185FA5":"#6B4C1A",
-                  cursor:isOk?(isMobile?"pointer":"default"):"pointer",display:"flex",alignItems:"center",gap:4,whiteSpace:"nowrap",fontWeight:500,userSelect:"none"}}>
+                  border:isOk?"0.5px solid #B5D4F4":isAlert?"0.5px solid #A32D2D":"0.5px solid #E8B866",
+                  background:isOk?"#E6F1FB":isAlert?"#A32D2D":"#FFF4E0",
+                  color:isOk?"#185FA5":isAlert?"#fff":"#6B4C1A",
+                  cursor:isOk?(isMobile?"pointer":"default"):"pointer",display:"flex",alignItems:"center",gap:4,whiteSpace:"nowrap",fontWeight:isAlert?700:500,userSelect:"none"}}>
                 <span>{icon}</span>{!isMobile&&!headerCompact&&<span>Drive {label}</span>}
               </Tag>
             );
