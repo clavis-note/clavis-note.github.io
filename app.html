@@ -4313,7 +4313,7 @@ function TabBasic({c,editMode,update,allClients,hl}){
                 return(
                   <select value={c.dependent_of||""} onChange={e=>update("dependent_of",e.target.value||null)} style={selS}>
                     <option value="">未選択</option>
-                    {sponsorMissing&&sponsorObj&&<option value={c.dependent_of}>{sponsorObj.name_roman||"（無名）"}（要見直し: 扶養される側）</option>}
+                    {sponsorMissing&&sponsorObj&&<option value={c.dependent_of}>{sponsorObj.name_roman||"（無名）"}{sponsorObj.archived?"（アーカイブ中）":"（要見直し: 扶養される側）"}</option>}
                     {sponsorMissing&&!sponsorObj&&<option value={c.dependent_of}>（archived/未存在: {c.dependent_of}）</option>}
                     {candidates.map(x=><option key={x.client_id} value={x.client_id}>{x.name_roman||"（無名）"}{x.residence_status?` ・ ${x.residence_status}`:""}{x.company_name?` ・ ${x.company_name}`:""}</option>)}
                   </select>
@@ -5347,7 +5347,25 @@ function ClientLedger({data,setData,navigateClientId,navigatePoiReport,clearNavi
       return updated;
     }));
   }
-  function archiveClient(){setClients(prev=>prev.map(c=>c.client_id===selected.client_id?{...c,archived:!c.archived}:c));}
+  // アーカイブ／復元。紐づく扶養家族（dependent_of）も一緒に動かす。
+  // 一緒にアーカイブした家族には archived_with（本体の client_id）を残し、復元時はその家族だけを戻す
+  // ＝以前から個別にアーカイブ済みだった家族は、本体を復元してもアーカイブのまま。
+  function archiveClient(){
+    if(!cur) return;
+    const sid=cur.client_id;
+    const toArchive=!cur.archived;
+    const isLinked=x=>x.dependent_of===sid&&x.client_id!==sid&&(toArchive?!x.archived:(x.archived&&x.archived_with===sid));
+    const count=clients.filter(isLinked).length;
+    setClients(prev=>prev.map(c=>{
+      if(c.client_id===sid) return {...c,archived:toArchive,archived_with:null};
+      if(isLinked(c)) return {...c,archived:toArchive,archived_with:toArchive?sid:null};
+      return c;
+    }));
+    if(count>0){
+      const t=document.getElementById("toast");
+      if(t){ t.textContent=toArchive?`📦 扶養家族${count}名も一緒にアーカイブしました`:`📤 扶養家族${count}名も一緒に復元しました`; t.style.opacity=1; setTimeout(()=>t.style.opacity=0,3000); }
+    }
+  }
   // 預り証 custody フィールドのマージ更新（発行＝active / 返却記録＝returned）。
   function applyCustody(patch){ const sid=selected?.client_id; if(!sid)return; setClients(prev=>prev.map(c=>c.client_id===sid?{...c,...patch}:c)); }
   // 名前未入力のまま放置された「新規作成」クライアントを、他に移るタイミングで削除するヘルパー
