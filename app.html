@@ -453,10 +453,10 @@ function saveAccessToken(response){
   }
 }
 
-// 「データの守り方」（Drive につなぐ／あとで）を選んだかの記録。
+// 「データの守り方」（Drive と連携する／あとで）を選んだかの記録。
 // Drive連携は端末ごとなので、同期される office 等ではなくこの端末の localStorage に持つ。
 //   なし                 -> まだ選んでいない
-//   "linking"            -> 使用中の人が「つなぐ」を押し、Googleの画面から戻るのを待っている
+//   "linking"            -> 使用中の人が「連携する」を押し、Googleの画面から戻るのを待っている
 //   "linking-onboarding" -> 同上（初回セットアップの途中。戻ったら続きから再開する）
 //   "later"              -> 「あとで設定する」を選んだ
 //   "linked"             -> この端末で連携できた
@@ -12317,7 +12317,7 @@ function LicenseGate({isMobile,reason,onVerified,onClose}){
 // 「データの守り方」の中身。オンボーディングと、使用中で未連携の人への一度だけの画面で共用する。
 //  つなぐことは強制しない。「知らなかった」をなくすのが目的なので、どちらかは必ず選んでもらう。
 //  firstTime: 初回セットアップ中（空のDriveに保存先を作る確認への案内を添える。使用中の人には誤解のもとなので出さない）
-//  checking: 連携できたかを確認中 / retry: 「つなぐ」を押したが連携できずに戻ってきた
+//  checking: 連携できたかを確認中 / retry: 「連携する」を押したが連携できずに戻ってきた
 function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,onDone,doneLabel}){
   const [phase,setPhase]=useState("choose"); // choose / connecting / later
   // Googleの画面から「戻る」で復帰した時・画面遷移が始まらなかった時に、ボタンを押せる状態へ戻す
@@ -12340,7 +12340,7 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
     <div style={titleS}>💾 手動で控えを取るには</div>
     <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
       画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、控えのファイルを保存できます。<br/>
-      Google ドライブにも、同じ「💾」からいつでもつなげます。
+      Google ドライブとも、同じ「💾」からいつでも連携できます。
     </div>
     <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
   </React.Fragment>);
@@ -12349,7 +12349,7 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
   const points=[
     ["💻",<React.Fragment>お客様や案件のデータは、<strong>{device}（ブラウザ）の中</strong>にあります。</React.Fragment>],
     ["⚠️",<React.Fragment>ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えます</strong>。</React.Fragment>],
-    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>につなぐと、自動で控えが取られます。</React.Fragment>],
+    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、自動で控えが取られます。</React.Fragment>],
     ["🔒",<React.Fragment>Clavis Note の運営がデータを見たり、お預かりしたりすることはありません。</React.Fragment>],
   ];
   return (<React.Fragment>
@@ -12362,11 +12362,11 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
         </div>
       ))}
     </div>
-    {retry&&!connecting&&<div role="alert" style={{fontSize:12,color:"#A32D2D",lineHeight:1.7,marginBottom:12}}>まだ Google ドライブにつながっていません。もう一度つなぐか、「あとで設定する」を選んでください。</div>}
-    <button disabled={connecting} onClick={()=>{ setPhase("connecting"); onConnect(); }} style={{...primaryBtn,background:connecting?"#9CC4EC":"#378ADD",cursor:connecting?"default":"pointer"}}>{connecting?"Google の画面を開いています…":"Google ドライブにつなぐ"}</button>
+    {retry&&!connecting&&<div role="alert" style={{fontSize:12,color:"#A32D2D",lineHeight:1.7,marginBottom:12}}>まだ Google ドライブと連携できていません。もう一度連携するか、「あとで設定する」を選んでください。</div>}
+    <button disabled={connecting} onClick={()=>{ setPhase("connecting"); onConnect(); }} style={{...primaryBtn,background:connecting?"#9CC4EC":"#378ADD",cursor:connecting?"default":"pointer"}}>{connecting?"Google の画面を開いています…":"Google ドライブと連携する"}</button>
     <button disabled={connecting} onClick={()=>{ setPhase("later"); onLater(); }} style={{...ghostBtn,marginTop:10,opacity:connecting?0.5:1}}>あとで設定する</button>
     {firstTime&&<div style={{fontSize:11,color:"#999",lineHeight:1.7,marginTop:14}}>
-      つないだあとに確認の画面が出たら、Clavis Note をはじめて使う方は［OK］を押してください。
+      連携したあとに確認の画面が出たら、Clavis Note をはじめて使う方は［OK］を押してください。
     </div>}
   </React.Fragment>);
 }
@@ -12392,10 +12392,10 @@ function DataGuardModal(props){
 
 // ⑨-A オンボーディング画面（初回起動時のフルスクリーン4画面）。
 //  画面①ライセンス認証（必須・LicenseGate のロジックを流用）→ 画面②事務所情報（任意・スキップ可）
-//  → 画面③データの守り方（つなぐ／あとで の選択は必須）→ 画面④完了。
+//  → 画面③データの守り方（連携する／あとで の選択は必須）→ 画面④完了。
 //  表示するか否かは App 側で判定（新規端末＝既存データ無し ∧ onboarding_completed 未セット）。
 //  完了フラグは画面④で「はい/いいえ」を選んだ時点でセット＝2回目以降は表示しない。
-//  resume: 画面③の「つなぐ」でGoogleの画面へ移り、戻ってきたところ（画面③から再開する）。
+//  resume: 画面③の「連携する」でGoogleの画面へ移り、戻ってきたところ（画面③から再開する）。
 function OnboardingFlow({isMobile,licenseAlreadyValid,office,resume,driveSignedIn,driveChecking,onLicenseVerified,onSaveOffice,onDriveConnect,onDriveLater,onComplete}){
   const [step,setStep]=useState(resume?3:(licenseAlreadyValid?2:1));
   // 連携できていれば画面③は選択済み扱いで完了画面へ
@@ -13985,7 +13985,7 @@ function App(){
             fontWeight:600,
             whiteSpace:"nowrap",
             flexShrink:0
-          }}>{isMobile?"つなぐ":"Google ドライブにつなぐ"}</button>
+          }}>{isMobile?"連携する":"Google ドライブと連携する"}</button>
           <button onClick={()=>setGuardNoticeClosed(true)} title="閉じる" aria-label="閉じる" style={{
             fontSize:16,
             width:24,
