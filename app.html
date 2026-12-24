@@ -130,6 +130,54 @@ function isTrainingDoneForCurrent(o){
   return !!(td && td.expiry && o.credential_expiry && td.expiry===o.credential_expiry);
 }
 
+// ── 単色アイコン（手作りSVG・外部読み込みなし） ──
+// 色は周りの文字色（currentColor）に従うので、赤い見出しの中では赤、灰色の中では灰色になる。
+// 線の太さ・角の丸みを全アイコンで揃えている。新しいアイコンはここに足す。
+const ICON_PATHS={
+  home:<><path d="M3.5 11L12 4l8.5 7"/><path d="M5.5 9.5V20h13V9.5"/><path d="M10 20v-5.5h4V20"/></>,
+  user:<><circle cx="12" cy="8" r="3.8"/><path d="M4.5 20.5c.6-3.9 3.7-6.5 7.5-6.5s6.9 2.6 7.5 6.5"/></>,
+  clipboard:<><rect x="5" y="4.5" width="14" height="16.5" rx="2"/><path d="M9 4.5V3h6v1.5"/><path d="M8.5 10h7M8.5 13.5h7M8.5 17h4"/></>,
+  yen:<><circle cx="12" cy="12" r="9"/><path d="M8.7 7.2L12 12l3.3-4.8M12 12v5.5M9.2 12.8h5.6M9.2 15.3h5.6"/></>,
+  book:<><path d="M5.5 5.5A2 2 0 0 1 7.5 3.5H18.5V17H7.5a2 2 0 0 0-2 2z"/><path d="M5.5 19a2 2 0 0 0 2 2h11V17"/><path d="M9.5 8h5.5"/></>,
+  building:<><rect x="5" y="3.5" width="14" height="17.5" rx="1"/><path d="M9 7.5h2M13 7.5h2M9 11h2M13 11h2M9 14.5h2M13 14.5h2M10.5 21v-3h3v3"/></>,
+  sliders:<><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><circle cx="15" cy="7" r="2"/><circle cx="9" cy="17" r="2"/></>,
+  sync:<><path d="M19.5 13a7.5 7.5 0 0 1-13.2 4.2"/><path d="M4.5 11a7.5 7.5 0 0 1 13.2-4.2"/><path d="M18 3.5v3.8h-3.8M6 20.5v-3.8h3.8"/></>,
+  checkCircle:<><circle cx="12" cy="12" r="9"/><path d="M8.2 12.4l2.6 2.6 5-5.6"/></>,
+  warn:<><path d="M12 4l9 16H3z"/><path d="M12 10v4.5M12 17.3v.2"/></>,
+  undo:<><path d="M9 14.5L4.5 10 9 5.5"/><path d="M4.5 10H14a5.5 5.5 0 0 1 0 11h-3"/></>,
+  cloud:<><path d="M7.5 18.5a4 4 0 0 1-.6-8A5.8 5.8 0 0 1 18 9.6a4.5 4.5 0 0 1-.8 8.9"/><path d="M12 12.5v7M9.3 15.2L12 12.5l2.7 2.7"/></>,
+  bell:<><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/></>,
+  bellOff:<><path d="M6.5 16v-5a5.5 5.5 0 0 1 11 0v5l1.5 2h-14z"/><path d="M10 20.5a2.2 2.2 0 0 0 4 0"/><path d="M4 4l16 16"/></>,
+  key:<><circle cx="8" cy="15.5" r="3.8"/><path d="M10.8 12.8L19 4.5M15.5 8l2.2 2.2M13.3 10.2l1.8 1.8"/></>,
+  certificate:<><rect x="4" y="3.5" width="16" height="12.5" rx="1.2"/><path d="M8 7.5h8M8 10.5h5"/><circle cx="15.5" cy="16.5" r="2.6"/><path d="M14.2 18.7l-.7 2.8 2-1 2 1-.7-2.8"/></>,
+  passport:<><rect x="5.5" y="3" width="13" height="18" rx="2"/><circle cx="12" cy="10" r="3"/><path d="M9.5 16h5"/></>,
+  calendar:<><rect x="4" y="5" width="16" height="15.5" rx="2"/><path d="M4 9.5h16M8.5 3v4M15.5 3v4"/></>,
+  camera:<><path d="M4 8h3.2l1.8-2.5h6L16.8 8H20v11H4z"/><circle cx="12" cy="13.3" r="3.3"/></>,
+  folder:<><path d="M3.5 6.5a1 1 0 0 1 1-1h4.8l2 2h8.2a1 1 0 0 1 1 1V18a1 1 0 0 1-1 1h-15a1 1 0 0 1-1-1z"/></>,
+  clock:<><circle cx="12" cy="12" r="9"/><path d="M12 7v5l3.2 2"/></>,
+  info:<><circle cx="12" cy="12" r="9"/><path d="M12 11v5.5M12 7.8v.2"/></>,
+  sprout:<><path d="M12 21v-8.5"/><path d="M12 12.5C12 8.8 9.4 6.5 5.5 6.5c0 3.7 2.6 6 6.5 6z"/><path d="M12 14.5c0-3 2.2-5 5.5-5 0 3-2.2 5-5.5 5z"/></>,
+  arrowRight:<><path d="M5 12h13M13 7l5 5-5 5"/></>,
+};
+// アラートのデータは絵文字(a.icon)のまま持っているので、表示するときだけ単色アイコンへ読み替える。
+// 保存データには触らない。
+const ALERT_ICON_BY_EMOJI={"🔑":"key","📜":"certificate","🛂":"passport","🔔":"bell","📅":"calendar"};
+function Icon({name,size=16,style,label}){
+  const p=ICON_PATHS[name];
+  if(!p) return null;
+  return(
+    <svg width={size} height={size} viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round"
+      style={{flexShrink:0,display:"inline-block",verticalAlign:"-0.15em",...style}}
+      role={label?"img":undefined} aria-label={label} aria-hidden={label?undefined:"true"} focusable="false">
+      {p}
+    </svg>
+  );
+}
+function AlertIcon({emoji,size=14}){
+  const name=ALERT_ICON_BY_EMOJI[emoji];
+  return name?<Icon name={name} size={size}/>:<span style={{fontSize:size}}>{emoji}</span>;
+}
+
 function getSystemAlerts(office){
   const alerts=[];
   const o=office||{};
@@ -1886,19 +1934,19 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
   const mutedSection=hasMuted?(
     <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={mToggle} style={{padding:"10px 16px",background:"#F1EFE8",borderBottom:mOpen?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#5F5E5A"}}>🔕 ミュート中</span>
+        <span style={{fontSize:12,fontWeight:500,color:"#5F5E5A",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="bellOff" size={14}/>ミュート中</span>
         <span style={{fontSize:11,color:"#5F5E5A"}}>{mutedAlerts.length}件 <span style={{fontSize:10}}>{mOpen?"▲":"▼"}</span></span>
       </div>
       {mOpen&&<div style={{padding:"6px 0"}}>
         {mutedAlerts.map(a=>(
           <div key={a.id} style={{padding:"8px 16px",display:"flex",alignItems:"center",gap:10,borderBottom:"0.5px solid rgba(0,0,0,0.04)",opacity:0.7}}>
-            <span style={{fontSize:14}}>{a.icon}</span>
+            <span style={{display:"inline-flex",color:"#5F5E5A"}}><AlertIcon emoji={a.icon}/></span>
             <div style={{flex:1,minWidth:0}}>
               <div style={{fontSize:12,fontWeight:500,color:"#5F5E5A",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{a.label}</div>
               {a.note&&<div style={{fontSize:11,color:"#999"}}>{a.note}</div>}
             </div>
             <button onClick={e=>{e.stopPropagation();if(onUnmute)onUnmute(a);}} title="ミュートを解除して再表示"
-              style={{flexShrink:0,fontSize:11,padding:"3px 9px",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"#fff",color:"#185FA5",cursor:"pointer",fontWeight:500}}>↩️ 復活</button>
+              style={{flexShrink:0,fontSize:11,padding:"3px 9px",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"#fff",color:"#185FA5",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:4}}><Icon name="undo" size={12}/>復活</button>
           </div>
         ))}
       </div>}
@@ -1907,7 +1955,7 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
   if(alerts.length===0) return(
     <div style={{display:"flex",flexDirection:"column",gap:14}}>
       <div style={{background:"#EAF3DE",border:"0.5px solid rgba(0,0,0,0.08)",borderRadius:10,padding:"16px 18px",display:"flex",alignItems:"center",gap:10}}>
-        <span style={{fontSize:20}}>✅</span>
+        <span style={{display:"inline-flex",color:"#3B6D11"}}><Icon name="checkCircle" size={20}/></span>
         <span style={{fontSize:13,color:"#3B6D11",fontWeight:500}}>アラートはありません</span>
       </div>
       {mutedSection}
@@ -1917,7 +1965,7 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
     <div style={{display:"flex",flexDirection:"column",gap:14}}>
     <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",background:"#FCEBEB",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#A32D2D"}}>🔔 アラート</span>
+        <span style={{fontSize:12,fontWeight:500,color:"#A32D2D",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="bell" size={14}/>アラート</span>
         <span style={{fontSize:11,color:"#A32D2D"}}>{alerts.length}件 <span style={{fontSize:10}}>{open?"▲":"▼"}</span></span>
       </div>
       {open&&<div style={{padding:"6px 0"}}>
@@ -1928,7 +1976,7 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
           const mutable=isAlertMutable(a.id);
           return(
             <div key={a.id} onClick={()=>{if(onClickItem)onClickItem(a);}} style={{padding:"8px 16px",display:"flex",alignItems:"center",gap:10,borderBottom:"0.5px solid rgba(0,0,0,0.04)",background:bgColor,cursor:"pointer"}}>
-              <span style={{fontSize:14}}>{a.icon}</span>
+              <span style={{display:"inline-flex",color:textColor}}><AlertIcon emoji={a.icon}/></span>
               <div style={{flex:1,minWidth:0}}>
                 <div style={{fontSize:12,fontWeight:500,color:textColor}}>{a.label}</div>
                 {a.note&&<div style={{fontSize:11,color:"#666"}}>{a.note}</div>}
@@ -1941,7 +1989,8 @@ function DashAlertCard({alerts,mutedAlerts=[],onClickItem,onMute,onUnmute}){
                 <div style={{fontSize:10,color:"#999",marginTop:2}}>{a.due}</div>
               </div>
               {mutable&&<button onClick={e=>{e.stopPropagation();if(onMute)onMute(a);}} title="このアラートを一時ミュート"
-                style={{flexShrink:0,fontSize:14,padding:"2px 6px",borderRadius:6,border:"none",background:"transparent",cursor:"pointer",opacity:0.5,lineHeight:1}}>🔕</button>}
+                aria-label="このアラートを一時ミュート"
+                style={{flexShrink:0,fontSize:14,padding:"2px 6px",borderRadius:6,border:"none",background:"transparent",cursor:"pointer",opacity:0.5,lineHeight:1,color:"#5F5E5A",display:"inline-flex"}}><Icon name="bellOff" size={15}/></button>}
             </div>
           );
         })}
@@ -1958,7 +2007,7 @@ function DashActiveCases({cases,onClickItem}){
   return(
     <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#666"}}>📋 進行中案件</span>
+        <span style={{fontSize:12,fontWeight:500,color:"#666",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="clipboard" size={14}/>進行中案件</span>
         <span style={{fontSize:11,color:"#999"}}>{active.length}件 <span style={{fontSize:10}}>{open?"▲":"▼"}</span></span>
       </div>
       {open&&(active.length===0?(
@@ -2034,11 +2083,11 @@ function DashUnpaidList({payments,cases,clients,onUpdatePayment,onClickItem}){
   return(
     <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div onClick={toggle} style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",cursor:"pointer",userSelect:"none"}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#666"}}>💰 入金待ち</span>
+        <span style={{fontSize:12,fontWeight:500,color:"#666",display:"inline-flex",alignItems:"center",gap:6}}><Icon name="clock" size={14}/>入金待ち</span>
         <span style={{fontSize:12,fontWeight:500,color:"#A32D2D"}}>{fmt(totalUnpaid)} <span style={{fontSize:10,color:"#999"}}>{open?"▲":"▼"}</span></span>
       </div>
       {open&&(unpaidPayments.length===0?(
-        <div style={{padding:20,textAlign:"center",color:"#bbb",fontSize:12}}>未入金はありません 🎉</div>
+        <div style={{padding:20,textAlign:"center",color:"#bbb",fontSize:12}}>未入金はありません</div>
       ):(
         <div style={{padding:"4px 0"}}>
           {unpaidPayments.map(p=>{
@@ -2054,7 +2103,7 @@ function DashUnpaidList({payments,cases,clients,onUpdatePayment,onClickItem}){
               <div key={p.payment_id} style={{borderBottom:"0.5px solid rgba(0,0,0,0.04)"}}>
                 <div style={{padding:"8px 16px",display:"flex",alignItems:"center",gap:10,background:isOpen?"var(--accent-bg)":isOverdue?"#FFF8F8":"transparent"}}>
                   <div style={{flex:1,cursor:"pointer"}} onClick={()=>{if(onClickItem)onClickItem(p);}}>
-                    <div style={{fontSize:12,fontWeight:500,color:"#1a1a1a"}}>{displayBillTo(p,clients,cases)||"—"} <span style={{fontSize:10,color:"#aaa"}}>ℹ</span></div>
+                    <div style={{fontSize:12,fontWeight:500,color:"#1a1a1a"}}>{displayBillTo(p,clients,cases)||"—"} <span style={{color:"#aaa",display:"inline-flex",verticalAlign:"middle"}}><Icon name="info" size={11}/></span></div>
                     <div style={{fontSize:11,color:"#888"}}>{caseNames}</div>
                     <div style={{fontSize:11,color:"#666",marginTop:1}}>
                       {st==="一部入金"?`入金済 ${fmt(paid)} / 残 ${fmt(remaining)}`:fmt(remaining)}
@@ -2067,7 +2116,7 @@ function DashUnpaidList({payments,cases,clients,onUpdatePayment,onClickItem}){
                   </div>
                   {!isOpen?(
                     <button onClick={()=>handleOpen(p)} style={{fontSize:11,padding:"5px 10px",borderRadius:6,border:"0.5px solid var(--accent)",background:"transparent",color:"var(--accent-text)",cursor:"pointer",whiteSpace:"nowrap",fontWeight:500}}>
-                      💴 入金
+                      <span style={{display:"inline-flex",alignItems:"center",gap:4}}><Icon name="yen" size={12}/>入金</span>
                     </button>
                   ):(
                     <button onClick={handleClose} style={{fontSize:11,padding:"5px 10px",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"#999",cursor:"pointer"}}>✕</button>
@@ -2229,7 +2278,7 @@ function DashProspects({payments,onClickItem,onNew}){
   return(
     <div style={{background:"var(--bg)",border:"0.5px solid rgba(0,0,0,0.1)",borderRadius:10,overflow:"hidden"}}>
       <div style={{padding:"10px 16px",borderBottom:open?"0.5px solid rgba(0,0,0,0.08)":"none",display:"flex",justifyContent:"space-between",alignItems:"center",userSelect:"none"}}>
-        <span onClick={toggle} style={{fontSize:12,fontWeight:500,color:"#666",cursor:"pointer",flex:1}}>📋 見込案件 <span style={{color:"#999",fontWeight:400}}>({activeProspects.length}件)</span></span>
+        <span onClick={toggle} style={{fontSize:12,fontWeight:500,color:"#666",cursor:"pointer",flex:1}}><span style={{display:"inline-flex",alignItems:"center",gap:6}}><Icon name="sprout" size={14}/>見込案件</span> <span style={{color:"#999",fontWeight:400}}>({activeProspects.length}件)</span></span>
         <div style={{display:"flex",gap:6,alignItems:"center"}}>
           <span onClick={toggle} style={{fontSize:12,fontWeight:500,color:"#854F0B",cursor:"pointer"}}>{fmt(totalActive)} <span style={{fontSize:10,color:"#999"}}>{open?"▲":"▼"}</span></span>
           <button className="lic-edit-gate" onClick={onNew} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid #854F0B",background:"#FEF8EE",color:"#854F0B",fontWeight:500,whiteSpace:"nowrap"}}>+ 見積書作成</button>
@@ -3340,7 +3389,7 @@ function DashPoiPoiZone({apiKey, reading, dragOver, onDragOver, onDragLeave, onD
   return(
     <div data-tour="poipoi-dashboard" style={{background:"#FEFAF3",border:"0.5px solid #EF9F27",borderRadius:10,padding:14}}>
       <div style={{fontSize:11,fontWeight:500,color:"#854F0B",marginBottom:8,display:"flex",alignItems:"center",gap:6}}>
-        <span style={{fontSize:13}}>📷</span> ポイポイ式（書類を投げ込んで自動読取）
+        <Icon name="camera" size={14}/> ポイポイ式（書類を投げ込んで自動読取）
       </div>
       {!apiKey?(
         <div>
@@ -3349,19 +3398,19 @@ function DashPoiPoiZone({apiKey, reading, dragOver, onDragOver, onDragLeave, onD
             <span style={{color:"#854F0B"}}>まずライセンスキーを設定してください。</span>
           </div>
           <button onClick={onSetup} style={{fontSize:12,padding:"7px 14px",cursor:"pointer",borderRadius:6,border:"0.5px solid #EF9F27",background:"#fff",color:"#854F0B",fontWeight:500}}>
-            🔑 ライセンスキーを設定する →
+            <Icon name="key" size={13}/> ライセンスキーを設定する →
           </button>
         </div>
       ):(
         <div onDragOver={onDragOver} onDragLeave={onDragLeave} onDrop={onDrop}
           style={{border:`1.5px dashed ${dragOver?"#EF9F27":"rgba(239,159,39,0.6)"}`,borderRadius:8,padding:"22px 14px",textAlign:"center",background:dragOver?"rgba(239,159,39,0.10)":"rgba(239,159,39,0.04)",transition:"background 0.15s"}}>
-          <div style={{fontSize:22,marginBottom:4,opacity:reading?0.5:1}}>📷</div>
+          <div style={{marginBottom:4,opacity:reading?0.5:1,display:"flex",justifyContent:"center",color:"var(--text3)"}}><Icon name="camera" size={24}/></div>
           <div style={{fontSize:12,color:"var(--text2)",marginBottom:10,lineHeight:1.6}}>
             {reading?"読取中…":<>在留カード・パスポート・雇用契約書 etc<br/>ここにドロップ または 下のボタンで選択</>}
           </div>
           <button onClick={onPickFiles} disabled={reading}
             style={{fontSize:12,padding:"7px 16px",cursor:reading?"wait":"pointer",borderRadius:6,border:"none",background:reading?"#ccc":"linear-gradient(135deg,#F5A623,#EF9F27)",color:"#fff",fontWeight:600,boxShadow:reading?"none":"0 1px 4px rgba(239,159,39,0.3)"}}>
-            {reading?"処理中…":"📁 ファイルを選択"}
+            {reading?"処理中…":<><Icon name="folder" size={13} style={{marginRight:4}}/>ファイルを選択</>}
           </button>
           <div style={{fontSize:10,color:"var(--text3)",marginTop:8,lineHeight:1.5}}>
             読取後は自動で名寄せ → クライアント詳細にジャンプします
@@ -6254,7 +6303,7 @@ function NewCaseModal({onClose,onSave,clients,nextNo,templates,companies,lockedC
   );
 }
 
-function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,companies,onUpdateClient,onNavigateToClient,onSaveAsTemplate}){
+function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,companies,onUpdateClient,onNavigateToClient,onNavigateToPayment,onSaveAsTemplate}){
   const isMobile=useMobile();
   const client=clients.find(x=>x.client_id===c.client_id);
   const tmpl=templates[c.template_id];
@@ -6931,6 +6980,12 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
                 <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
                 <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
               </div>
+              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
+                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
+                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
+                  報酬管理で開く →
+                </button>
+              </div>}
             </div>
           </div>
         );
@@ -7214,7 +7269,7 @@ function ClientInfoModal({client,onClose,onOpenLedger}){
 // ============================================================
 // 8e. 一般案件：詳細ビュー
 // ============================================================
-function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToClient}){
+function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToClient,onNavigateToPayment}){
   const isMobile=useMobile();
   const [newDocName,setNewDocName]=useState("");
   const [editingDocId,setEditingDocId]=useState(null);
@@ -7386,6 +7441,12 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
                 <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
                 <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
               </div>
+              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
+                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
+                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
+                  報酬管理で開く →
+                </button>
+              </div>}
             </div>
           </div>
         );
@@ -7394,7 +7455,7 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
   );
 }
 
-function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToClient,onNavMaster}){
+function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToClient,onNavigateToPayment,onNavMaster}){
   const isMobile=useMobile();
   const {clients,cases,companies,payments}=data;
   const setCases=useCallback(fn=>{setData(prev=>{const nc=typeof fn==="function"?fn(prev.cases):fn;return{...prev,cases:nc};});},[setData]);
@@ -7514,8 +7575,8 @@ function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToC
       <div style={{flex:1,display:isMobile&&!showDetail?"none":"flex",flexDirection:"column",overflow:"hidden"}}>
         {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:4,padding:"8px 14px",border:"none",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:13,fontWeight:500,width:"100%"}}>← 一覧に戻る</button>}
         {!sel?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"#bbb"}}>案件を選択してください</div>
-          :isGeneral?<GeneralCaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} payments={payments||[]} onNavigateToClient={onNavigateToClient}/>
-          :<CaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} allCases={cases} payments={payments||[]} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onUpdateClient={onUpdateClient} onNavigateToClient={onNavigateToClient} onSaveAsTemplate={onSaveAsTemplate}/>}
+          :isGeneral?<GeneralCaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} payments={payments||[]} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment}/>
+          :<CaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} allCases={cases} payments={payments||[]} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onUpdateClient={onUpdateClient} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment} onSaveAsTemplate={onSaveAsTemplate}/>}
       </div>
       {showNew&&subTab==="immigration"&&<NewCaseModal onClose={()=>setShowNew(false)} clients={clients} nextNo={nextNo} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onSave={nc=>{setCases(prev=>[nc,...prev]);setSelected(nc);setShowNew(false);}}/>}
       {showNew&&subTab==="general"&&<NewGeneralCaseModal onClose={()=>setShowNew(false)} clients={clients} companies={companies||[]} nextNo={nextNo} onSave={nc=>{setCases(prev=>[nc,...prev]);setSelected(nc);setShowNew(false);}}/>}
@@ -9111,7 +9172,7 @@ if (document.fonts && document.fonts.ready) document.fonts.ready.then(function (
   }
 }
 
-function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemSplit}){
+function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemSplit,onNavigateToCase,onNavigateToClient}){
   const isMobile=useMobile();
   const cs=p.case_ids.map(id=>cases.find(x=>x.case_id===id)).filter(Boolean);
   const itemsTotal=calcItemsTotal(p.items);
@@ -9246,11 +9307,26 @@ function PaymentDetail({p,cases,clients,office,onUpdate,onDelete,onSplit,onItemS
         </div>
         <div style={{fontSize:11,color:"var(--text2)",marginBottom:6}}>
           <div style={{display:"flex",flexWrap:"wrap",gap:4}}>
-          {cs.map(c=>(
+          {/* 案件名を押すとその案件へ、クライアント名を押すとその台帳へ移動する */}
+          {cs.map(c=>onNavigateToCase?(
+            <button key={c.case_id} onClick={()=>onNavigateToCase(c.case_id)} title="この案件を開く"
+              style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"var(--bg2)",color:"var(--accent-text)",display:"inline-flex",alignItems:"center",gap:4,border:"0.5px solid var(--border)",cursor:"pointer",fontFamily:"inherit"}}>
+              {c.applicant||c.case_title} →
+            </button>
+          ):(
             <span key={c.case_id} style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"var(--bg2)",color:"var(--text2)",display:"inline-flex",alignItems:"center",gap:4}}>
               {c.applicant||c.case_title}
             </span>
           ))}
+          {onNavigateToClient&&(()=>{
+            const seen={};
+            return cs.map(c=>clients.find(x=>x.client_id===c.client_id)).filter(cl=>cl&&!seen[cl.client_id]&&(seen[cl.client_id]=true)).map(cl=>(
+              <button key={"cl-"+cl.client_id} onClick={()=>onNavigateToClient(cl.client_id)} title="クライアント台帳を開く"
+                style={{fontSize:11,padding:"2px 7px",borderRadius:3,background:"transparent",color:"var(--accent-text)",display:"inline-flex",alignItems:"center",gap:4,border:"0.5px solid var(--border)",cursor:"pointer",fontFamily:"inherit"}}>
+                台帳：{cl.name_roman||cl.name_kana||"クライアント"} →
+              </button>
+            ));
+          })()}
           </div>
         </div>
         <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr 1fr":"repeat(3,1fr)",gap:8,marginBottom:8}}>
@@ -9699,7 +9775,7 @@ function exportPaymentsCSV(payments, cases, clients, office, start, end){
   return rows.length;
 }
 
-function PaymentManagement({data,setData,navigatePaymentId,clearNavigate}){
+function PaymentManagement({data,setData,navigatePaymentId,clearNavigate,onNavigateToCase,onNavigateToClient}){
   const isMobile=useMobile();
   const {cases,clients,payments}=data;
   const [selectedId,setSelectedId]=useState(()=>{
@@ -10032,7 +10108,7 @@ function PaymentManagement({data,setData,navigatePaymentId,clearNavigate}){
         {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:4,padding:"8px 14px",border:"none",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:13,fontWeight:500,width:"100%"}}>← 一覧に戻る</button>}
         {!selected
           ?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"var(--text3)"}}>請求を選択してください</div>
-          :<PaymentDetail p={selected} cases={cases} clients={clients} office={data.office} onUpdate={handleUpdate} onDelete={handleDelete} onSplit={handleSplit} onItemSplit={handleItemSplit}/>
+          :<PaymentDetail p={selected} cases={cases} clients={clients} office={data.office} onUpdate={handleUpdate} onDelete={handleDelete} onSplit={handleSplit} onItemSplit={handleItemSplit} onNavigateToCase={onNavigateToCase} onNavigateToClient={onNavigateToClient}/>
         }
       </div>
 
@@ -11997,14 +12073,17 @@ const SHOW_DOCS = (()=>{
   try{return localStorage.getItem('clavis-dev-mode')==='1';}catch(e){return false;}
 })();
 
+// icon は ICON_PATHS の名前（単色アイコン）
 const TABS = [
-  {id:"clients",label:"クライアント",icon:"👤"},
-  {id:"cases",label:"案件管理",icon:"📋"},
-  {id:"payments",label:"報酬管理",icon:"💰"},
-  {id:"journal",label:"事件簿",icon:"📕"},
-  ...(SHOW_DOCS?[{id:"docs",label:"企業書庫",icon:"🏢"}]:[]),
-  {id:"master",label:"マスター登録",icon:"⚙️"},
+  {id:"clients",label:"クライアント",icon:"user"},
+  {id:"cases",label:"案件管理",icon:"clipboard"},
+  {id:"payments",label:"報酬管理",icon:"yen"},
+  {id:"journal",label:"事件簿",icon:"book"},
+  ...(SHOW_DOCS?[{id:"docs",label:"企業書庫",icon:"building"}]:[]),
+  {id:"master",label:"マスター登録",icon:"sliders"},
 ];
+// ヘッダーのタブ列だけ先頭に「ホーム」を足す（ロゴを押す以外にホームへ戻る道を見せる）
+const NAV_TABS = [{id:"dashboard",label:"ホーム",icon:"home"}, ...TABS];
 
 const FS_KEY = "clavis-note-zoom";
 const FS_OPTIONS = [{label:"小",val:"0.85"},{label:"中",val:"1"},{label:"大",val:"1.15"},{label:"特大",val:"1.3"}];
@@ -12017,7 +12096,7 @@ const FAQ_ITEMS = [
   },
   {
     q:"データが古い状態に戻ってしまいました",
-    a:"まず、画面上部の「↩️ 元に戻す」ボタンを押してみてください。直近の操作を3回分まで取り消せます（アプリを閉じたあと・再読み込みのあとでも有効です）。\nそれより前の状態に戻したい場合は、バックアップメニューの「⏮️ 保存した状態に戻す」を押すと、前回「💾 上書き保存」した状態に戻せます。パソコンでもスマホでも、ボタン1つで戻せます（詳しくは下の「元に戻すボタンでは戻れないところまで戻したい」をご覧ください）。"
+    a:"まず、画面上部の「元に戻す」ボタンを押してみてください。直近の操作を3回分まで取り消せます（アプリを閉じたあと・再読み込みのあとでも有効です）。\nそれより前の状態に戻したい場合は、バックアップメニューの「⏮️ 保存した状態に戻す」を押すと、前回「💾 上書き保存」した状態に戻せます。パソコンでもスマホでも、ボタン1つで戻せます（詳しくは下の「元に戻すボタンでは戻れないところまで戻したい」をご覧ください）。"
   },
   {
     q:"同期ボタンを押しても反映されません",
@@ -12338,8 +12417,8 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
   if(phase==="later") return (<React.Fragment>
     <div style={titleS}>💾 手動でバックアップするには</div>
     <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
-      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、バックアップのファイルを保存できます。<br/>
-      ご自身の Google ドライブとも、同じ「💾」からいつでも連携できます。
+      画面右上の<strong style={{color:"#1a1a1a"}}>{isMobile?"雲のマーク":"「バックアップ」"}→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、バックアップのファイルを保存できます。<br/>
+      ご自身の Google ドライブとも、同じところからいつでも連携できます。
     </div>
     <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
   </React.Fragment>);
@@ -12692,10 +12771,10 @@ function App(){
   // 実効幅(=ウィンドウ幅÷ズーム倍率)でタブ/右側コントロールの畳み方を決める。
   const headerZoom=isMobile?1:(parseFloat(fs)||1);
   const headerEffW=winW/headerZoom;
-  // 狭くなるほど順に畳む: ①事務所名を隠す → ②Drive/バックアップをアイコン化 → ③タブをアイコン化
-  const showOffice=!isMobile&&headerEffW>=1260;   // 事務所名は十分広いときだけ表示
-  const navIconOnly=!isMobile&&headerEffW<1060;   // タブをアイコンのみに
-  const headerCompact=!isMobile&&headerEffW<900;  // Drive/バックアップをアイコンのみに
+  // タブは文字だけ。狭くなるほど順に畳む: ①事務所名を隠す → ②Drive/バックアップをアイコン化 → ③タブをアイコン化
+  const showOffice=!isMobile&&headerEffW>=1360;   // 事務所名は十分広いときだけ表示
+  const navIconOnly=!isMobile&&headerEffW<1000;   // タブをアイコンのみに
+  const headerCompact=!isMobile&&headerEffW<1200;  // Drive/バックアップをアイコンのみに
   const [showBackup,setShowBackup]=useState(false);
   const [showBackupAdvanced,setShowBackupAdvanced]=useState(false);
   const [showFaq,setShowFaq]=useState(false);
@@ -14215,8 +14294,9 @@ function App(){
         }}>📡 オフライン</div>
       )}
       {/* グローバルナビ */}
-      <div style={{background:"var(--bg)",borderBottom:"0.5px solid var(--border)",position:"sticky",top:bannerOffset,zIndex:100}}>
-        <div style={{display:"flex",alignItems:"center",height:52,padding:"0 16px"}}>
+      {/* PCはシートのタブ風。下線は内側の影で引き、開いているタブがその上に重なって下の画面とつながって見える */}
+      <div style={{background:"var(--bg)",borderBottom:isMobile||showStepper?"0.5px solid var(--border)":"none",position:"sticky",top:bannerOffset,zIndex:100}}>
+        <div style={{display:"flex",alignItems:"center",height:52,padding:"0 16px",boxShadow:isMobile?"none":"inset 0 -1px 0 rgba(0,0,0,0.14)"}}>
         <div data-tour="tab-dashboard" onClick={()=>setActiveTab("dashboard")} style={{fontSize:15,fontWeight:600,color:"var(--text)",marginRight:isMobile?8:24,letterSpacing:"-0.02em",flexShrink:0,cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
           <span><span style={{color:"var(--accent-text)"}}>Clavis</span> Note</span>
         </div>
@@ -14224,41 +14304,46 @@ function App(){
           // 実効幅が狭いときはタブをアイコンのみに畳んでラベルの折り返し崩れを防ぐ（navIconOnly）。
           const showLabels=!navIconOnly;
           return(
-          <div style={{display:"flex",gap:2,flex:1,minWidth:0,overflow:"hidden"}}>
-            {TABS.map(t=>(
-              <button key={t.id} data-tour={"tab-"+t.id} title={t.label} onClick={()=>setActiveTab(t.id)}
-                style={{fontSize:showLabels?12:15,padding:showLabels?"6px 14px":"6px 10px",cursor:"pointer",border:"none",borderRadius:6,flexShrink:0,whiteSpace:"nowrap",
-                  background:activeTab===t.id?"var(--accent-bg)":"transparent",
+          <div style={{display:"flex",gap:3,flex:1,minWidth:0,overflowX:"auto",overflowY:"hidden",alignSelf:"stretch",alignItems:"flex-end"}}>
+            {NAV_TABS.map(t=>(
+              <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} onClick={()=>setActiveTab(t.id)}
+                style={{fontSize:showLabels?12:15,height:36,padding:showLabels?"0 16px":"0 11px",cursor:"pointer",flexShrink:0,whiteSpace:"nowrap",fontFamily:"inherit",
+                  borderStyle:"solid",borderWidth:activeTab===t.id?"2.5px 1px 0":"1px 1px 1px",borderRadius:"7px 7px 0 0",
+                  borderColor:activeTab===t.id?"var(--accent) rgba(0,0,0,0.14) transparent":"rgba(0,0,0,0.08) rgba(0,0,0,0.08) rgba(0,0,0,0.14)",
+                  background:activeTab===t.id?"var(--bg)":"var(--bg2)",
                   color:activeTab===t.id?"var(--accent-text)":"var(--text2)",
-                  fontWeight:activeTab===t.id?500:400,display:"flex",alignItems:"center",gap:showLabels?5:0}}>
-                <span style={{fontSize:14}}>{t.icon}</span>{showLabels&&<span>{t.label}</span>}
+                  fontWeight:activeTab===t.id?600:400,display:"flex",alignItems:"center"}}>
+                {showLabels?<span>{t.label}</span>:<Icon name={t.icon} size={15}/>}
               </button>
             ))}
           </div>);
         })()}
+        {/* スマホは文字が入らないのでアイコン。ホームへはロゴで戻れるため、幅の都合でここには出さない */}
         {isMobile&&<div style={{display:"flex",gap:0,flex:1}}>
-          {TABS.map(t=>(
-            <button key={t.id} data-tour={"tab-"+t.id} onClick={()=>setActiveTab(t.id)}
-              style={{fontSize:16,padding:"4px 5px",cursor:"pointer",border:"none",borderRadius:6,flexShrink:0,
+          {NAV_TABS.filter(t=>t.id!=="dashboard").map(t=>(
+            <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} onClick={()=>setActiveTab(t.id)}
+              style={{fontSize:16,padding:"5px 6px",cursor:"pointer",border:"none",borderRadius:6,flexShrink:0,display:"flex",alignItems:"center",
                 background:activeTab===t.id?"var(--accent-bg)":"transparent",
                 color:activeTab===t.id?"var(--accent-text)":"var(--text2)"}}>
-              {t.icon}
+              <Icon name={t.icon} size={18}/>
             </button>
           ))}
         </div>}
         {isMobile&&<div style={{flex:1}}/>}
         {/* 右側コントロール */}
-        <div style={{display:"flex",alignItems:"center",gap:8,flexShrink:0}}>
+        <div style={{display:"flex",alignItems:"center",gap:isMobile?4:8,flexShrink:0}}>
           {stepperTab&&!stepperVisible&&!isMobile&&<button onClick={toggleStepper} title="ワークフローガイドを表示" style={{fontSize:10,padding:"3px 8px",borderRadius:5,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text3)",opacity:0.7}}>① ② ③</button>}
           {/* フォントサイズ */}
-          {!isMobile&&<div style={{display:"flex",gap:2,background:"#eeede8",borderRadius:6,padding:2}}>
-            {FS_OPTIONS.map(o=>(
-              <button key={o.val} onClick={()=>setFs(o.val)}
-                style={{fontSize:10,padding:"3px 7px",borderRadius:4,border:"none",cursor:"pointer",
+          {/* 文字の代わりに「A」の大きさで段階を見せる（値と保存キーは従来のまま） */}
+          {!isMobile&&<div role="group" aria-label="文字の大きさ" title="文字の大きさ" style={{display:"flex",alignItems:"flex-end",gap:2,background:"#eeede8",borderRadius:6,padding:2}}>
+            {FS_OPTIONS.map((o,i)=>(
+              <button key={o.val} onClick={()=>setFs(o.val)} title={"文字の大きさ："+o.label} aria-label={"文字の大きさ："+o.label} aria-pressed={fs===o.val}
+                style={{fontSize:[10,12,14,16][i]||12,width:24,height:22,padding:0,lineHeight:1,borderRadius:4,border:"none",cursor:"pointer",
+                  display:"flex",alignItems:"center",justifyContent:"center",fontFamily:"inherit",
                   background:fs===o.val?"var(--accent-bg)":"transparent",
                   color:fs===o.val?"var(--accent-text)":"var(--text3)",
-                  fontWeight:fs===o.val?600:400}}>
-                {o.label}
+                  fontWeight:fs===o.val?700:500}}>
+                A
               </button>
             ))}
           </div>}
@@ -14273,32 +14358,32 @@ function App(){
             const isAlert=driveUnlinked&&(dataGuard==="later"||hasBusinessData);
             const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データが自動でバックアップされていません。タップで連携":"Drive未連携 — タップで再連携";
             const label=gdriveSyncing?"同期中":isOk?(gdriveLastSync?agoLabel:"未同期"):"未連携";
-            const icon=gdriveSyncing?"🔄":isOk?"✅":"⚠️";
+            const icon=gdriveSyncing?"sync":isOk?"checkCircle":"warn";
             const showSyncTip=()=>{const t=document.getElementById("toast");if(t){t.textContent=title;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2500);}};
             const Tag=isOk?"div":"button";
             const tagProps=isOk?(isMobile?{onClick:showSyncTip}:{}):{onClick:handleGdriveSignIn};
             return(
               <Tag {...tagProps} title={title}
-                style={{fontSize:11,padding:"4px 10px",borderRadius:6,
+                style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,
                   border:isOk?"0.5px solid #B5D4F4":isAlert?"0.5px solid #A32D2D":"0.5px solid #E8B866",
                   background:isOk?"#E6F1FB":isAlert?"#A32D2D":"#FFF4E0",
                   color:isOk?"#185FA5":isAlert?"#fff":"#6B4C1A",
                   cursor:isOk?(isMobile?"pointer":"default"):"pointer",display:"flex",alignItems:"center",gap:4,whiteSpace:"nowrap",fontWeight:isAlert?700:500,userSelect:"none"}}>
-                <span>{icon}</span>{!isMobile&&!headerCompact&&<span>Drive {label}</span>}
+                <Icon name={icon} size={14}/>{!isMobile&&!headerCompact&&<span>Drive {label}</span>}
               </Tag>
             );
           })()}
           {/* ↩️ 元に戻す（直近3操作・リロード跨ぎ対応） */}
           <button onClick={handleUndo} disabled={undoCount===0}
             title={undoCount===0?"戻せる操作がまだありません":`直近の操作を取り消します（あと${undoCount}回）`}
-            style={{fontSize:11,padding:"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:undoCount===0?"default":"pointer",color:"var(--text2)",opacity:undoCount===0?0.45:1,display:"flex",alignItems:"center",gap:4}}>
-            ↩️ {!isMobile&&!headerCompact&&<span>元に戻す</span>}
+            style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:undoCount===0?"default":"pointer",color:"var(--text2)",opacity:undoCount===0?0.45:1,display:"flex",alignItems:"center",gap:4}}>
+            <Icon name="undo" size={14}/>{!isMobile&&!headerCompact&&<span>元に戻す</span>}
           </button>
           {/* バックアップ */}
           <div style={{position:"relative"}}>
-            <button onClick={()=>setShowBackup(p=>!p)}
-              style={{fontSize:11,padding:"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text2)",display:"flex",alignItems:"center",gap:4}}>
-              💾 {!isMobile&&!headerCompact&&<span>バックアップ</span>}
+            <button onClick={()=>setShowBackup(p=>!p)} title="バックアップ" aria-label="バックアップ"
+              style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text2)",display:"flex",alignItems:"center",gap:4}}>
+              <Icon name="cloud" size={14}/>{!isMobile&&!headerCompact&&<span>バックアップ</span>}
             </button>
             {showBackup&&(
               <>
@@ -14382,7 +14467,7 @@ function App(){
                       </button>
                       {/* 巻き戻し手段の案内（旧・5分自動バックアップはUNDOに置き換え済み） */}
                       <div style={{marginTop:10,paddingTop:10,borderTop:"0.5px dashed rgba(0,0,0,0.08)",fontSize:10,color:"var(--text3)",lineHeight:1.7}}>
-                        うっかり操作はヘッダーの「↩️ 元に戻す」で直近3回まで取り消せます。<br/>
+                        うっかり操作はヘッダーの「元に戻す」で直近3回まで取り消せます。<br/>
                         もっと前に戻したいときは、上部の「⏮️ 保存した状態に戻す」で、スマホからでも前回「💾 上書き保存」した状態に戻せます。<br/>
                         それでも戻せない万一のときの最終手段として、Google Driveの「版を管理」から過去30日・最大100世代を復元することもできます（詳しくは「📚 困ったときは」）。
                       </div>
@@ -14451,9 +14536,9 @@ function App(){
         </div>
       )}
       {activeTab==="clients"&&<ClientLedger data={data} setData={setData} navigateClientId={navigateClientId} navigatePoiReport={navigatePoiReport} clearNavigate={()=>{setNavigateClientId(null);setNavigatePoiReport(null);}} onNavigateToCase={handleNavigateToCase}/>}
-      {activeTab==="cases"&&<CaseManagement data={data} setData={setData} navigateCaseId={navigateCaseId} clearNavigate={()=>setNavigateCaseId(null)} onNavigateToClient={handleNavigateToClient} onNavMaster={handleNavigateToMaster}/>}
+      {activeTab==="cases"&&<CaseManagement data={data} setData={setData} navigateCaseId={navigateCaseId} clearNavigate={()=>setNavigateCaseId(null)} onNavigateToClient={handleNavigateToClient} onNavigateToPayment={handleNavigateToPayment} onNavMaster={handleNavigateToMaster}/>}
       {activeTab==="journal"&&<CaseJournal data={data} setData={setData} onNavCase={handleNavigateToCase}/>}
-      {activeTab==="payments"&&<PaymentManagement data={data} setData={setData} navigatePaymentId={navigatePaymentId} clearNavigate={()=>setNavigatePaymentId(null)}/>}
+      {activeTab==="payments"&&<PaymentManagement data={data} setData={setData} navigatePaymentId={navigatePaymentId} clearNavigate={()=>setNavigatePaymentId(null)} onNavigateToCase={handleNavigateToCase} onNavigateToClient={handleNavigateToClient}/>}
       {SHOW_DOCS&&activeTab==="docs"&&<CompanyDocs data={data} setData={setData}/>}
       {activeTab==="master"&&<MasterRegistration data={data} setData={setData} onNavigateToClient={handleNavigateToClient}/>}
       </div>
