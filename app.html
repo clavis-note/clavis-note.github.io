@@ -13546,12 +13546,9 @@ function App(){
           const isLocalEmpty = (data.clients||[]).length===0 && (data.cases||[]).length===0 && (data.payments||[]).length===0;
           if(isLocalEmpty){
             const proceed=confirm(
-              "⚠️ Drive にこのアプリのデータファイルが見つかりませんでした\n\n"+
-              "このローカル端末にはまだ案件データがありません。\n"+
-              "空の状態で Drive に新規ファイルを作成してもよろしいですか？\n\n"+
-              "【OK】空データで Drive を初期化(以降この端末で蓄積)\n"+
-              "【キャンセル】何もしない(自動同期を停止)\n"+
-              "　 → 別端末で作成済みの方は必ずキャンセルしてください"
+              "☁️ Google ドライブに、バックアップ用のファイルを作ります\n\n"+
+              "【OK】はじめて使う方はこちら。これから入力するデータが自動でバックアップされます\n\n"+
+              "【キャンセル】ほかのパソコンやスマホで、すでに Clavis Note を使っている方はこちら。何も作らず、自動バックアップを止めておきます"
             );
             if(!proceed){
               localStorage.setItem("clavis-disable-auto-up","1");
