@@ -12332,14 +12332,13 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
   const titleS={fontSize:isMobile?20:22,fontWeight:700,color:"#1a1a1a",marginBottom:8};
   const primaryBtn={width:"100%",padding:"13px 0",fontSize:15,fontWeight:600,color:"#fff",background:"#378ADD",border:"none",borderRadius:8,cursor:"pointer"};
   const ghostBtn={width:"100%",padding:"12px 0",fontSize:14,fontWeight:500,color:"#666",background:"transparent",border:"0.5px solid #E8E6E0",borderRadius:8,cursor:"pointer"};
-  const device=isMobile?"この端末":"このパソコン";
 
   if(checking) return <div style={{fontSize:13,color:"#666",textAlign:"center",padding:"24px 0"}}>Google ドライブとの連携を確認しています…</div>;
 
   if(phase==="later") return (<React.Fragment>
-    <div style={titleS}>💾 手動で控えを取るには</div>
+    <div style={titleS}>💾 手動でバックアップするには</div>
     <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
-      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、控えのファイルを保存できます。<br/>
+      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、バックアップのファイルを保存できます。<br/>
       ご自身の Google ドライブとも、同じ「💾」からいつでも連携できます。
     </div>
     <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
@@ -12347,10 +12346,9 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
 
   const connecting=phase==="connecting";
   const points=[
-    ["💻",<React.Fragment>お客様や案件のデータは、<strong>{device}（ブラウザ）の中</strong>にあります。</React.Fragment>],
-    ["⚠️",<React.Fragment>ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えます</strong>。</React.Fragment>],
-    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、自動で控えが取られます。</React.Fragment>],
-    ["🔒",<React.Fragment>Clavis Note の運営がデータを見たり、お預かりしたりすることはありません。</React.Fragment>],
+    ["💻",<React.Fragment>入力した情報は<strong>今お使いのブラウザにのみ</strong>保存されます（Clavis Noteのサーバー等に保存されるものではありません）。ブラウザの履歴やキャッシュを消すことで、<strong>データも消えてしまいます</strong>。</React.Fragment>],
+    ["☁️",<React.Fragment><strong>ご自身のGoogleドライブ</strong>と連携すると、<strong>自動でバックアップ</strong>が保存できるようになります。</React.Fragment>],
+    ["🔒",<React.Fragment>バックアップの保存先はご自身の Google ドライブなので、Clavis Note の運営が中身を見ることはありません。</React.Fragment>],
   ];
   return (<React.Fragment>
     <div style={titleS}>💾 データの守り方</div>
@@ -13546,12 +13544,9 @@ function App(){
           const isLocalEmpty = (data.clients||[]).length===0 && (data.cases||[]).length===0 && (data.payments||[]).length===0;
           if(isLocalEmpty){
             const proceed=confirm(
-              "⚠️ Drive にこのアプリのデータファイルが見つかりませんでした\n\n"+
-              "このローカル端末にはまだ案件データがありません。\n"+
-              "空の状態で Drive に新規ファイルを作成してもよろしいですか？\n\n"+
-              "【OK】空データで Drive を初期化(以降この端末で蓄積)\n"+
-              "【キャンセル】何もしない(自動同期を停止)\n"+
-              "　 → 別端末で作成済みの方は必ずキャンセルしてください"
+              "☁️ Google ドライブに、バックアップ用のファイルを作ります\n\n"+
+              "【OK】はじめて使う方はこちら。これから入力するデータが自動でバックアップされます\n\n"+
+              "【キャンセル】ほかのパソコンやスマホで、すでに Clavis Note を使っている方はこちら。何も作らず、自動バックアップを止めておきます"
             );
             if(!proceed){
               localStorage.setItem("clavis-disable-auto-up","1");
@@ -14276,7 +14271,7 @@ function App(){
             const isOk=gdriveSignedIn;
             // 「あとで」を選んだ人・データがあるのに未連携の人には赤で強く出す
             const isAlert=driveUnlinked&&(dataGuard==="later"||hasBusinessData);
-            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データの控えが自動で取られていません。タップで連携":"Drive未連携 — タップで再連携";
+            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データが自動でバックアップされていません。タップで連携":"Drive未連携 — タップで再連携";
             const label=gdriveSyncing?"同期中":isOk?(gdriveLastSync?agoLabel:"未同期"):"未連携";
             const icon=gdriveSyncing?"🔄":isOk?"✅":"⚠️";
             const showSyncTip=()=>{const t=document.getElementById("toast");if(t){t.textContent=title;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2500);}};
