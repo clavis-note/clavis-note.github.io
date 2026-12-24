@@ -28,6 +28,7 @@
 body { font-family:-apple-system,BlinkMacSystemFont,'Segoe UI',sans-serif; background:var(--bg3); font-size:var(--fs-base); color:var(--text); overflow-x:hidden; }
 button,input,select,textarea { font-family:inherit; }
 table { width:100%; border-collapse:collapse; }
+.nav-tab:focus-visible { outline:2px solid var(--accent); outline-offset:-5px; }
 @keyframes spin { from{transform:rotate(0deg)} to{transform:rotate(360deg)} }
 </style>
 <script src="https://cdnjs.cloudflare.com/ajax/libs/react/18.2.0/umd/react.production.min.js"></script>
@@ -13892,7 +13893,7 @@ function App(){
   const showReauthBanner = showAuthBanner && dataGuard!=="later";
   const driveBannerH = (showGuardNotice||showReauthBanner)?BANNER_H:0;
   const bannerOffset = driveBannerH+((licenseState==="readonly"?1:0)+(swUpdateReady?1:0)+(wipedNotice?1:0))*BANNER_H;
-  const baseHeaderH = showStepper?86:52;
+  const baseHeaderH = showStepper?86:isMobile?52:62;  // PCでガイド非表示のときはタブ下の帯(10px)を含む
 
   // ⑨-A オンボーディング: 新規端末（この端末に既存データ無し）かつ未完了なら、
   //   ライセンス認証→事務所情報→データの守り方→完了 の4画面を表示。判定軸 = bootHadData（useMemoで起動時に1度確定）。
@@ -14314,7 +14315,7 @@ function App(){
       )}
       {/* グローバルナビ */}
       {/* PCはシートのタブ風。下線は内側の影で引き、開いているタブがその上に重なって下の画面とつながって見える */}
-      <div style={{background:"var(--bg)",borderBottom:isMobile||showStepper?"0.5px solid var(--border)":"none",position:"sticky",top:bannerOffset,zIndex:100}}>
+      <div style={{background:"var(--bg)",borderBottom:"0.5px solid var(--border)",position:"sticky",top:bannerOffset,zIndex:100}}>
         <div style={{display:"flex",alignItems:"center",height:52,padding:"0 16px",boxShadow:isMobile?"none":"inset 0 -1px 0 rgba(0,0,0,0.14)"}}>
         <div data-tour="tab-dashboard" onClick={()=>setActiveTab("dashboard")} style={{fontSize:15,fontWeight:600,color:"var(--text)",marginRight:isMobile?8:24,letterSpacing:"-0.02em",flexShrink:0,cursor:"pointer",display:"flex",alignItems:"center",gap:8}}>
           <span><span style={{color:"var(--accent-text)"}}>Clavis</span> Note</span>
@@ -14325,7 +14326,8 @@ function App(){
           return(
           <div style={{display:"flex",gap:3,flex:1,minWidth:0,overflowX:"auto",overflowY:"hidden",alignSelf:"stretch",alignItems:"flex-end"}}>
             {NAV_TABS.map(t=>(
-              <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} onClick={()=>setActiveTab(t.id)}
+              <button key={t.id} data-tour={t.id==="dashboard"?undefined:"tab-"+t.id} title={t.label} aria-label={t.label} className="nav-tab"
+                onClick={e=>{if(e.detail>0)e.currentTarget.blur();setActiveTab(t.id);}} /* マウスで押したあとに黒い枠を残さない */
                 style={{fontSize:showLabels?12:15,height:36,padding:showLabels?"0 16px":"0 11px",cursor:"pointer",flexShrink:0,whiteSpace:"nowrap",fontFamily:"inherit",
                   borderStyle:"solid",borderWidth:activeTab===t.id?"2.5px 1px 0":"1px 1px 1px",borderRadius:"7px 7px 0 0",
                   borderColor:activeTab===t.id?"var(--accent) rgba(0,0,0,0.14) transparent":"rgba(0,0,0,0.08) rgba(0,0,0,0.08) rgba(0,0,0,0.14)",
@@ -14519,8 +14521,10 @@ function App(){
           {showOffice&&<div style={{fontSize:11,color:"var(--text3)",marginLeft:4,maxWidth:160,overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap",flexShrink:0}}>{(data.office||{}).name||"Clavis Note"}</div>}
         </div>
         </div>
+        {/* ガイド非表示のときも、開いているタブとつながる明るい帯を残す（下の画面が濃いグレーでも切れて見えないように） */}
+        {!isMobile&&!showStepper&&<div aria-hidden="true" style={{height:10}}/>}
         {showStepper&&(
-          <div style={{borderTop:"0.5px solid var(--border)",padding:isMobile?"6px 12px":"6px 24px",position:"relative"}}>
+          <div style={{borderTop:isMobile?"0.5px solid var(--border)":"none",padding:isMobile?"6px 12px":"6px 24px",position:"relative"}}>
             <div style={{display:"flex",alignItems:"center",justifyContent:"center",maxWidth:600,margin:"0 auto"}}>
               {[["clients","クライアント登録","1"],["cases","案件登録","2"],["payments","報酬登録","3"]].map(([sid,slabel,snum],i)=>{
                 const cur=["clients","cases","payments"].indexOf(activeTab);
