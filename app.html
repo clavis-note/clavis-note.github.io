@@ -12337,9 +12337,9 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
   if(checking) return <div style={{fontSize:13,color:"#666",textAlign:"center",padding:"24px 0"}}>Google ドライブとの連携を確認しています…</div>;
 
   if(phase==="later") return (<React.Fragment>
-    <div style={titleS}>💾 手動で控えを取るには</div>
+    <div style={titleS}>💾 手動でバックアップするには</div>
     <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
-      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、控えのファイルを保存できます。<br/>
+      画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、バックアップのファイルを保存できます。<br/>
       ご自身の Google ドライブとも、同じ「💾」からいつでも連携できます。
     </div>
     <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
@@ -12347,9 +12347,9 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
 
   const connecting=phase==="connecting";
   const points=[
-    ["💻",<React.Fragment>お客様や案件のデータは、<strong>{device}（ブラウザ）の中</strong>にあります。</React.Fragment>],
+    ["💻",<React.Fragment>入力したお客様や案件の情報は、<strong>今お使いの{device}にだけ</strong>保存されます。別の{isMobile?"端末":"パソコン"}やブラウザで開いても出てきません。</React.Fragment>],
     ["⚠️",<React.Fragment>ブラウザの履歴やキャッシュを消すと、<strong>データも一緒に消えます</strong>。</React.Fragment>],
-    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、自動で控えが取られます。</React.Fragment>],
+    ["☁️",<React.Fragment><strong>ご自身の Google ドライブ</strong>と連携すると、<strong>自動でバックアップ</strong>が取れるようになります。</React.Fragment>],
     ["🔒",<React.Fragment>Clavis Note の運営がデータを見たり、お預かりしたりすることはありません。</React.Fragment>],
   ];
   return (<React.Fragment>
@@ -14276,7 +14276,7 @@ function App(){
             const isOk=gdriveSignedIn;
             // 「あとで」を選んだ人・データがあるのに未連携の人には赤で強く出す
             const isAlert=driveUnlinked&&(dataGuard==="later"||hasBusinessData);
-            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データの控えが自動で取られていません。タップで連携":"Drive未連携 — タップで再連携";
+            const title=gdriveSyncing?"Drive 同期中…":isOk?(gdriveLastSync?`Drive連携中（前回同期：${agoLabel}）`:"Drive連携中（まだ同期されていません）"):isAlert?"Drive未連携 — データが自動でバックアップされていません。タップで連携":"Drive未連携 — タップで再連携";
             const label=gdriveSyncing?"同期中":isOk?(gdriveLastSync?agoLabel:"未同期"):"未連携";
             const icon=gdriveSyncing?"🔄":isOk?"✅":"⚠️";
             const showSyncTip=()=>{const t=document.getElementById("toast");if(t){t.textContent=title;t.style.opacity=1;setTimeout(()=>t.style.opacity=0,2500);}};
