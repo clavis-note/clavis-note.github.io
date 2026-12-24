@@ -371,6 +371,15 @@ function saveMinWages(data){try{localStorage.setItem(MIN_WAGE_KEY,JSON.stringify
 function calcHourlyFromMonthly(monthly,weeklyH){if(!monthly||!weeklyH||weeklyH<=0)return null;return Math.round(monthly/(weeklyH*(365/7/12)));}
 function getMinWageForPref(pref,wages){if(!pref)return null;const w=wages.find(p=>p.pref===pref);return w?w.wage:null;}
 function checkMinWage(hourly,pref,wages){if(!hourly||!pref)return null;const mw=getMinWageForPref(pref,wages);if(!mw)return null;return hourly>=mw;}
+// 給与履歴の最賃バッジ用。現職（国内・終了日なし）の最新の給与だけ、いまの最低賃金マスターで判定し直す。
+// 過去の給与は当時の最賃での判定（保存値）をそのまま返す。表示用の計算のみで、保存データは書き換えない。
+function salaryMinWageStatus(salary,isCurrentLatest,wages){
+  const saved=salary.min_wage_check;
+  if(!isCurrentLatest)return saved;
+  const hourly=calcHourlyFromMonthly(Number(salary.monthly_salary)||0,Number(salary.weekly_hours)||0)||Number(salary.hourly_wage)||0;
+  const now=checkMinWage(hourly,salary.pref,wages);
+  return now===null?saved:now;
+}
 
 // ============================================================
 // 2. サンプルデータ（統合用）- 公開版は空
@@ -4601,6 +4610,7 @@ function TabWorkHistory({c,editMode,update,companies}){
   const totalJP=c.work_history.filter(w=>normCountry(w.country)==="日本").reduce((s,w)=>{const m=calcMonths(w.start_date,w.end_date);return s+(isNaN(m)?0:m);},0);
   const totalOverseas=total-totalJP;
   const overseasCountries=[...new Set(c.work_history.filter(w=>normCountry(w.country)!=="日本").map(w=>normCountry(w.country)))];
+  const minWages=loadMinWages();
   const sortedWork=[...c.work_history].sort((a,b)=>(b.start_date||"").localeCompare(a.start_date||""));
   const [addingWork,setAddingWork]=useState(false);
   const [editWorkId,setEditWorkId]=useState(null);
@@ -4852,6 +4862,7 @@ function TabWorkHistory({c,editMode,update,companies}){
                 <div style={{fontSize:10,color:"var(--text3)",marginBottom:4,letterSpacing:"0.04em"}}>給与履歴</div>
                 {salaries.map((s,i)=>{
                   const calc=s.monthly_salary&&s.weekly_hours?Math.round(s.monthly_salary/(s.weekly_hours*(365/7/12))):null;
+                  const minOk=salaryMinWageStatus(s,i===0&&!w.end_date&&normCountry(w.country)==="日本",minWages);
                   return(
                     <div key={s.id} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 8px",borderRadius:5,background:i===0?"var(--bg2)":"transparent",marginBottom:3}}>
                       <span style={{fontSize:10,color:"var(--text3)",minWidth:84}}>{s.effective_date}〜</span>
@@ -4861,7 +4872,7 @@ function TabWorkHistory({c,editMode,update,companies}){
                         <span style={{fontSize:10,color:"var(--text2)"}}> {s.employment_type} 週{s.weekly_hours}h</span>
                       </span>
                       {calc&&<span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:"#E6F1FB",color:"#185FA5"}}>換算 ¥{calc.toLocaleString()}/h</span>}
-                      <span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:s.min_wage_check===true?"#EAF3DE":s.min_wage_check===false?"#FCEBEB":"#FAEEDA",color:s.min_wage_check===true?"#3B6D11":s.min_wage_check===false?"#A32D2D":"#854F0B"}}>{s.min_wage_check===true?"最賃OK":s.min_wage_check===false?"要確認":"照合不能"}</span>
+                      <span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:minOk===true?"#EAF3DE":minOk===false?"#FCEBEB":"#FAEEDA",color:minOk===true?"#3B6D11":minOk===false?"#A32D2D":"#854F0B"}}>{minOk===true?"最賃OK":minOk===false?"要確認":"照合不能"}</span>
                       {editMode&&<>
                         <EditBtn onClick={()=>startEditSalary(s)}/>
                         <button onClick={()=>deleteSalary(s.id)} style={{fontSize:9,padding:"1px 5px",borderRadius:3,border:"0.5px solid #A32D2D",background:"transparent",cursor:"pointer",color:"#A32D2D"}}>✕</button>
