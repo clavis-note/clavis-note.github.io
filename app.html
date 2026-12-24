@@ -12340,7 +12340,7 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
     <div style={titleS}>💾 手動で控えを取るには</div>
     <div style={{fontSize:13,color:"#666",lineHeight:1.8,marginBottom:20}}>
       画面右上の<strong style={{color:"#1a1a1a"}}>「💾{isMobile?"":" バックアップ"}」→「詳細・手動バックアップ」→「📤 JSONダウンロード」</strong>で、控えのファイルを保存できます。<br/>
-      Google ドライブとも、同じ「💾」からいつでも連携できます。
+      ご自身の Google ドライブとも、同じ「💾」からいつでも連携できます。
     </div>
     <button onClick={onDone} style={primaryBtn}>{doneLabel}</button>
   </React.Fragment>);
@@ -12362,8 +12362,8 @@ function DataGuardChoice({isMobile,firstTime,checking,retry,onConnect,onLater,on
         </div>
       ))}
     </div>
-    {retry&&!connecting&&<div role="alert" style={{fontSize:12,color:"#A32D2D",lineHeight:1.7,marginBottom:12}}>まだ Google ドライブと連携できていません。もう一度連携するか、「あとで設定する」を選んでください。</div>}
-    <button disabled={connecting} onClick={()=>{ setPhase("connecting"); onConnect(); }} style={{...primaryBtn,background:connecting?"#9CC4EC":"#378ADD",cursor:connecting?"default":"pointer"}}>{connecting?"Google の画面を開いています…":"Google ドライブと連携する"}</button>
+    {retry&&!connecting&&<div role="alert" style={{fontSize:12,color:"#A32D2D",lineHeight:1.7,marginBottom:12}}>まだご自身の Google ドライブと連携できていません。もう一度連携するか、「あとで設定する」を選んでください。</div>}
+    <button disabled={connecting} onClick={()=>{ setPhase("connecting"); onConnect(); }} style={{...primaryBtn,background:connecting?"#9CC4EC":"#378ADD",cursor:connecting?"default":"pointer"}}>{connecting?"Google の画面を開いています…":"ご自身の Google ドライブと連携する"}</button>
     <button disabled={connecting} onClick={()=>{ setPhase("later"); onLater(); }} style={{...ghostBtn,marginTop:10,opacity:connecting?0.5:1}}>あとで設定する</button>
     {firstTime&&<div style={{fontSize:11,color:"#999",lineHeight:1.7,marginTop:14}}>
       連携したあとに確認の画面が出たら、Clavis Note をはじめて使う方は［OK］を押してください。
@@ -13985,7 +13985,7 @@ function App(){
             fontWeight:600,
             whiteSpace:"nowrap",
             flexShrink:0
-          }}>{isMobile?"連携する":"Google ドライブと連携する"}</button>
+          }}>{isMobile?"連携する":"ご自身の Google ドライブと連携する"}</button>
           <button onClick={()=>setGuardNoticeClosed(true)} title="閉じる" aria-label="閉じる" style={{
             fontSize:16,
             width:24,
