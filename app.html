@@ -14361,7 +14361,7 @@ function App(){
             const tagProps=isOk?(isMobile?{onClick:showSyncTip}:{}):{onClick:handleGdriveSignIn};
             return(
               <Tag {...tagProps} title={title}
-                style={{fontSize:11,padding:"4px 10px",borderRadius:6,
+                style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,
                   border:isOk?"0.5px solid #B5D4F4":isAlert?"0.5px solid #A32D2D":"0.5px solid #E8B866",
                   background:isOk?"#E6F1FB":isAlert?"#A32D2D":"#FFF4E0",
                   color:isOk?"#185FA5":isAlert?"#fff":"#6B4C1A",
@@ -14373,13 +14373,13 @@ function App(){
           {/* ↩️ 元に戻す（直近3操作・リロード跨ぎ対応） */}
           <button onClick={handleUndo} disabled={undoCount===0}
             title={undoCount===0?"戻せる操作がまだありません":`直近の操作を取り消します（あと${undoCount}回）`}
-            style={{fontSize:11,padding:"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:undoCount===0?"default":"pointer",color:"var(--text2)",opacity:undoCount===0?0.45:1,display:"flex",alignItems:"center",gap:4}}>
+            style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:undoCount===0?"default":"pointer",color:"var(--text2)",opacity:undoCount===0?0.45:1,display:"flex",alignItems:"center",gap:4}}>
             <Icon name="undo" size={14}/>{!isMobile&&!headerCompact&&<span>元に戻す</span>}
           </button>
           {/* バックアップ */}
           <div style={{position:"relative"}}>
             <button onClick={()=>setShowBackup(p=>!p)} title="バックアップ" aria-label="バックアップ"
-              style={{fontSize:11,padding:"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text2)",display:"flex",alignItems:"center",gap:4}}>
+              style={{fontSize:11,padding:isMobile?"4px 6px":"4px 10px",borderRadius:6,border:"0.5px solid var(--border)",background:"transparent",cursor:"pointer",color:"var(--text2)",display:"flex",alignItems:"center",gap:4}}>
               <Icon name="cloud" size={14}/>{!isMobile&&!headerCompact&&<span>バックアップ</span>}
             </button>
             {showBackup&&(
