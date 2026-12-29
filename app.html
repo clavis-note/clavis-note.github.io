@@ -373,12 +373,13 @@ function getMinWageForPref(pref,wages){if(!pref)return null;const w=wages.find(p
 function checkMinWage(hourly,pref,wages){if(!hourly||!pref)return null;const mw=getMinWageForPref(pref,wages);if(!mw)return null;return hourly>=mw;}
 // 給与履歴の最賃バッジ用。現職（国内・終了日なし）の最新の給与だけ、いまの最低賃金マスターで判定し直す。
 // 過去の給与は当時の最賃での判定（保存値）をそのまま返す。表示用の計算のみで、保存データは書き換えない。
-function salaryMinWageStatus(salary,isCurrentLatest,wages){
-  const saved=salary.min_wage_check;
-  if(!isCurrentLatest)return saved;
+// 勤務地が未設定の給与は fallbackPref（勤務先の都道府県）で照合し、それも無ければ古い保存値を出さず「照合不能」(null)にする。
+// wage/pref は判定に使った最賃（画面に根拠として出す）。
+function salaryMinWageStatus(salary,isCurrentLatest,wages,fallbackPref){
+  if(!isCurrentLatest)return {ok:salary.min_wage_check,pref:null,wage:null};
   const hourly=calcHourlyFromMonthly(Number(salary.monthly_salary)||0,Number(salary.weekly_hours)||0)||Number(salary.hourly_wage)||0;
-  const now=checkMinWage(hourly,salary.pref,wages);
-  return now===null?saved:now;
+  const pref=salary.pref||fallbackPref||"";
+  return {ok:checkMinWage(hourly,pref,wages),pref,wage:getMinWageForPref(pref,wages)};
 }
 
 // ============================================================
@@ -4833,7 +4834,9 @@ function TabWorkHistory({c,editMode,update,companies}){
       {sortedWork.length===0&&!addingWork?(
         <div className="sec" style={{fontSize:12,color:"var(--text3)"}}>職歴データなし</div>
       ):sortedWork.map(w=>{
-        const salaries=c.salary_history.filter(s=>s.work_id===w.id).sort((a,b)=>(b.effective_date||"").localeCompare(a.effective_date||""));
+        // 適用日が同じなら、後から登録したほうを新しい給与とみなす
+        const salaries=c.salary_history.filter(s=>s.work_id===w.id).sort((a,b)=>(b.effective_date||"").localeCompare(a.effective_date||"")||String(b.id||"").localeCompare(String(a.id||"")));
+        const workPref=companyList.find(co=>co.name===w.company_name)?.pref||clientPref;
         const isEditingThis=editWorkId===w.id;
         return(
           <div key={w.id} className={isEditingThis?undefined:"sec"} style={isEditingThis?{background:"#fff",border:"0.5px solid var(--accent)",borderRadius:10,padding:"14px 16px",margin:"14px 0"}:undefined}>
@@ -4862,7 +4865,7 @@ function TabWorkHistory({c,editMode,update,companies}){
                 <div style={{fontSize:10,color:"var(--text3)",marginBottom:4,letterSpacing:"0.04em"}}>給与履歴</div>
                 {salaries.map((s,i)=>{
                   const calc=s.monthly_salary&&s.weekly_hours?Math.round(s.monthly_salary/(s.weekly_hours*(365/7/12))):null;
-                  const minOk=salaryMinWageStatus(s,i===0&&!w.end_date&&normCountry(w.country)==="日本",minWages);
+                  const {ok:minOk,pref:minPref,wage:minWage}=salaryMinWageStatus(s,i===0&&!w.end_date&&normCountry(w.country)==="日本",minWages,workPref);
                   return(
                     <div key={s.id} style={{display:"flex",alignItems:"center",gap:8,padding:"5px 8px",borderRadius:5,background:i===0?"var(--bg2)":"transparent",marginBottom:3}}>
                       <span style={{fontSize:10,color:"var(--text3)",minWidth:84}}>{s.effective_date}〜</span>
@@ -4870,6 +4873,7 @@ function TabWorkHistory({c,editMode,update,companies}){
                         {s.monthly_salary?"月給 ¥"+s.monthly_salary.toLocaleString():""}
                         {s.hourly_wage?" / 時給 ¥"+s.hourly_wage.toLocaleString():""}
                         <span style={{fontSize:10,color:"var(--text2)"}}> {s.employment_type} 週{s.weekly_hours}h</span>
+                        {minWage&&<span style={{display:"block",fontSize:10,fontWeight:400,color:"var(--text3)"}}>{minPref}の最賃 ¥{minWage.toLocaleString()} で判定</span>}
                       </span>
                       {calc&&<span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:"#E6F1FB",color:"#185FA5"}}>換算 ¥{calc.toLocaleString()}/h</span>}
                       <span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:minOk===true?"#EAF3DE":minOk===false?"#FCEBEB":"#FAEEDA",color:minOk===true?"#3B6D11":minOk===false?"#A32D2D":"#854F0B"}}>{minOk===true?"最賃OK":minOk===false?"要確認":"照合不能"}</span>
