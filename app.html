@@ -20,6 +20,98 @@
   --accent:#378ADD; --accent-bg:#E6F1FB; --accent-text:#185FA5;
   --fs-base:13px;
 }
+/* ============================================================
+   デザインの決まり（トークン）v0.1 ── インターフェース・インベントリーの「お勧め」の値
+   いまは「案件管理」の画面だけで試している（その画面の根に .ds を付けている）。
+   ほかの画面へ広げるときは、同じ部品のクラスを使い、最後に .ds の中身を :root へ移す。
+   ※ 帳票（見積書・請求書・領収証・預り証）の印刷用スタイルは別の <style> にあり、ここの対象外。
+   ============================================================ */
+:root {
+  --border-subtle:rgba(0,0,0,.06);
+  /* 状態の色（文字と背景はペア） */
+  --red:#A32D2D; --red-bg:#FCEBEB;
+  --yel:#854F0B; --yel-bg:#FAEEDA;
+  --grn:#3B6D11; --grn-bg:#EAF3DE;
+  --pur:#534AB7; --pur-bg:#EEEDFE;
+  --tok:#5B2D8E; --tok-bg:#E8E0F0;
+  --gry:#5F5E5A; --gry-bg:#F1EFE8;
+  --poi:#EF9F27; --poi-bg:#FEFAF3;
+  --hit:#FFF7D6; --hit-line:#E2C165;
+  /* 文字（--fs-base は上で定義済み） */
+  --font:-apple-system,BlinkMacSystemFont,"Segoe UI","Hiragino Sans","Hiragino Kaku Gothic ProN","BIZ UDPGothic","Yu Gothic UI",Meiryo,sans-serif;
+  --fs-xs:11px; --fs-sm:12px; --fs-md:15px; --fs-lg:18px; --fs-xl:24px;
+  --fw-regular:400; --fw-medium:500; --fw-bold:600;
+  --lh-body:1.6; --lh-tight:1.3;
+  /* 余白 */
+  --sp-2xs:2px; --sp-xs:4px; --sp-sm:6px; --sp-md:8px; --sp-lg:12px; --sp-xl:16px; --sp-2xl:24px;
+  /* 角丸・線・影 */
+  --r-badge:4px; --r-control:6px; --r-card:10px; --r-modal:12px; --r-pill:999px;
+  --line:.5px;
+  --sh-float:0 4px 16px rgba(0,0,0,.12);
+  --sh-modal:0 8px 32px rgba(0,0,0,.18);
+  --overlay:rgba(0,0,0,.35);
+}
+/* 試行中の画面だけに効かせる値（全画面へ広げるときに :root へ移す） */
+.ds { --text3:#7A776F; font-family:var(--font); }
+
+/* ── 部品 ── */
+.b{font:var(--fw-medium) var(--fs-base)/var(--lh-tight) var(--font);padding:var(--sp-sm) 14px;border-radius:var(--r-control);border:var(--line) solid var(--border2);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap}
+.b.sm{font-size:var(--fs-sm);padding:var(--sp-xs) 10px}
+.b.pri{background:var(--accent-text);color:#fff;border-color:transparent}
+.b.blue{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-text)}
+.b.dng{border-color:var(--red);color:var(--red)}
+.b.ico{padding:var(--sp-xs) var(--sp-md);border-radius:var(--r-badge);color:var(--text3);font-size:var(--fs-sm)}
+.b:hover{background:var(--bg2)}
+.b.pri:hover{background:var(--accent-text);background:color-mix(in srgb,var(--accent-text) 88%,#000)}
+.b.blue:hover{background:var(--accent-bg);background:color-mix(in srgb,var(--accent-bg) 80%,var(--accent))}
+.b:disabled,.chipf:disabled{opacity:.45;cursor:default}
+.b:focus-visible,.in:focus-visible{outline:2px solid var(--accent);outline-offset:1px}
+
+.lbl{display:block;font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text3);margin-bottom:var(--sp-xs)}
+.in{width:100%;font:var(--fs-base)/1.4 var(--font);padding:var(--sp-sm) 10px;border-radius:var(--r-control);border:var(--line) solid var(--border2);background:var(--bg2);color:var(--text)}
+.in:focus{border-color:var(--accent);outline:2px solid var(--accent);outline-offset:1px}
+.in.est{font-style:italic;color:var(--text3)}
+.in.hit{background:var(--hit);border-color:var(--hit-line)}
+.tag{display:inline-block;font:var(--fw-medium) var(--fs-xs)/1.3 var(--font);padding:0 var(--sp-sm);border-radius:var(--r-badge);color:var(--yel);background:var(--yel-bg)}
+
+.bd{display:inline-block;font:var(--fw-medium) var(--fs-xs)/1.4 var(--font);padding:var(--sp-2xs) var(--sp-md);border-radius:var(--r-badge);white-space:nowrap}
+.bd.red{color:var(--red);background:var(--red-bg)}
+.bd.yel{color:var(--yel);background:var(--yel-bg)}
+.bd.grn{color:var(--grn);background:var(--grn-bg)}
+.bd.pur{color:var(--pur);background:var(--pur-bg)}
+.bd.tok{color:var(--tok);background:var(--tok-bg)}
+.bd.blu{color:var(--accent-text);background:var(--accent-bg)}
+.bd.gry{color:var(--gry);background:var(--gry-bg)}
+
+.card{background:var(--bg);border:var(--line) solid var(--border);border-radius:var(--r-card);padding:var(--sp-xl)}
+.card-t{font-size:var(--fs-base);font-weight:var(--fw-bold);color:var(--text2);display:flex;justify-content:space-between;align-items:center;gap:var(--sp-md);margin-bottom:var(--sp-lg)}
+.card-t .cnt{font-weight:var(--fw-medium);color:var(--text3);font-size:var(--fs-sm)}
+
+table.t{width:100%;border-collapse:collapse;font-size:var(--fs-sm)}
+table.t th{font-size:var(--fs-xs);font-weight:var(--fw-medium);color:var(--text2);background:var(--bg2);text-align:left;padding:var(--sp-sm) var(--sp-md);border-bottom:var(--line) solid var(--border);white-space:nowrap}
+table.t td{padding:var(--sp-sm) var(--sp-md);border-bottom:var(--line) solid var(--border-subtle);white-space:nowrap}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+
+.modal{background:var(--bg);border-radius:var(--r-modal);box-shadow:var(--sh-modal);padding:20px}
+.modal-t{font-size:var(--fs-md);font-weight:var(--fw-bold);margin-bottom:var(--sp-lg)}
+
+.chipf{font:var(--fw-medium) var(--fs-xs)/1.4 var(--font);padding:var(--sp-xs) 10px;border-radius:var(--r-pill);border:var(--line) solid var(--border2);background:transparent;color:var(--text2);cursor:pointer}
+.chipf.on{background:var(--accent-bg);border-color:var(--accent);color:var(--accent-text)}
+
+.nav-i{font:var(--fw-regular) var(--fs-base)/var(--lh-tight) var(--font);padding:var(--sp-sm) var(--sp-lg);border:0;border-radius:var(--r-control);background:transparent;color:var(--text2);cursor:pointer;white-space:nowrap}
+.nav-i.on{background:var(--accent-bg);color:var(--accent-text);font-weight:var(--fw-medium)}
+.tab-u{display:flex;gap:var(--sp-2xs);border-bottom:var(--line) solid var(--border)}
+.tab-u button{font:var(--fw-regular) var(--fs-base)/var(--lh-tight) var(--font);padding:var(--sp-md) var(--sp-lg);border:0;border-bottom:2px solid transparent;background:transparent;color:var(--text2);cursor:pointer}
+.tab-u button.on{border-bottom-color:var(--accent);color:var(--accent-text);font-weight:var(--fw-medium)}
+
+/* 書類チェック：未取得（そのまま）・取得済 .got・提出済 .sub・不要 .no */
+.chk{display:inline-flex;align-items:center;gap:var(--sp-md);font-size:var(--fs-base);padding:var(--sp-xs) var(--sp-md);border-radius:var(--r-control)}
+.chk i{width:16px;height:16px;border-radius:var(--r-badge);border:1.5px solid var(--border2);display:inline-flex;align-items:center;justify-content:center;color:#fff;font-style:normal;font-size:var(--fs-xs);flex:none}
+.chk.got{background:var(--poi-bg)}.chk.got i{background:var(--poi);border-color:var(--poi)}
+.chk.sub{background:var(--grn-bg)}.chk.sub i{background:var(--grn);border-color:var(--grn)}
+.chk.no{color:var(--text3)}.chk.no .chk-n{text-decoration:line-through}.chk.no i{border-style:dashed}
+
+.toast{display:inline-block;background:var(--text);color:#fff;padding:var(--sp-md) var(--sp-xl);border-radius:var(--r-control);font:var(--fw-medium) var(--fs-base)/var(--lh-tight) var(--font)}
 /* リサイザー */
 .resizable-th { position:relative; }
 .resizable-th .resizer { position:absolute; right:0; top:0; bottom:0; width:5px; cursor:col-resize; user-select:none; z-index:1; }
@@ -1834,6 +1926,102 @@ function Avatar({client,size=30}){
 function StatusBadge({status,colorMap}){
   const s=(colorMap||CASE_STATUS_COLORS)[status]||{bg:"#F1EFE8",color:"#5F5E5A"};
   return <span style={{fontSize:11,padding:"2px 8px",borderRadius:4,background:s.bg,color:s.color,fontWeight:500}}>{status}</span>;
+}
+
+// ── デザイン部品（試行：いまは案件管理の画面だけで使う。見た目は <style> の「部品」に集約）──
+// 既存の色の表（bg の16進）を、状態の色7組のどれかに読み替える。表にない色はグレー。
+const BD_TONE_BY_BG={"#F1EFE8":"gry","#F5F5F5":"gry","#E6F1FB":"blu","#FAEEDA":"yel","#EEEDFE":"pur","#FCEBEB":"red","#EAF3DE":"grn","#E8E0F0":"tok"};
+function bdTone(colors){return BD_TONE_BY_BG[String((colors&&colors.bg)||"").toUpperCase()]||"gry";}
+function Bd({tone="gry",children,title}){return <span className={"bd "+tone} title={title}>{children}</span>;}
+function StatusBd({status,colorMap}){return <Bd tone={bdTone((colorMap||CASE_STATUS_COLORS)[status])}>{status}</Bd>;}
+
+// 案件詳細の「報酬・入金」まとめ（入管案件・一般案件で共通）
+function CasePaySummary({c,payments,clients,onOpen}){
+  const myPayments=(payments||[]).filter(p=>(p.case_ids||[]).includes(c.case_id));
+  if(myPayments.length===0)return null;
+  return(
+    <div className="sec">
+      <div className="card-t">💴 報酬・入金</div>
+      <div style={{display:"flex",flexDirection:"column",gap:"var(--sp-md)"}}>
+        {myPayments.map(p=>{
+          const isBundle=p.case_ids.length>1;
+          const myItems=isBundle?(p.items||[]).filter(it=>it.applicant&&c.applicant&&it.applicant===c.applicant):(p.items||[]);
+          const total=myItems.length>0?calcTaxedTotal(calcItemsTotal(myItems),p.tax_mode||"tax_incl")+(isBundle?0:calcExpBillable(p.expenses)):calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
+          const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
+          const myPaid=isBundle&&myItems.length>0?null:paid;
+          const remaining=myPaid!==null?total-myPaid:null;
+          const status=myPaid!==null?(myPaid>=total&&total>0?"入金済":myPaid>0?"一部入金":(p.invoice_date?"請求済":"未請求")):(p.invoice_date?"請求済":"未請求");
+          const tone={"入金済":"grn","一部入金":"yel","請求済":"blu"}[status]||"gry";
+          return(
+            <div key={p.payment_id} onClick={()=>onOpen(p)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",gap:"var(--sp-lg)",padding:"var(--sp-md) var(--sp-lg)",background:"var(--bg2)",borderRadius:"var(--r-control)",cursor:"pointer"}}>
+              <div style={{display:"flex",alignItems:"center",gap:"var(--sp-md)",minWidth:0,flex:1}}>
+                <Bd tone={tone}>{status}</Bd>
+                <span style={{fontSize:"var(--fs-sm)",color:"var(--text2)",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{displayBillTo(p,clients)||"—"}{isBundle&&<span style={{fontSize:"var(--fs-xs)",marginLeft:"var(--sp-xs)",color:"var(--text3)"}}>まとめ{p.case_ids.length}件</span>}</span>
+              </div>
+              <div className="num" style={{display:"flex",gap:"var(--sp-lg)",alignItems:"center",fontSize:"var(--fs-sm)",whiteSpace:"nowrap",color:"var(--text2)"}}>
+                <span>請求 <strong>{fmt(total)}</strong></span>
+                {myPaid!==null&&myPaid>0&&<span>入金 <strong>{fmt(myPaid)}</strong></span>}
+                {remaining!==null&&remaining>0&&myPaid>0&&<span style={{color:"var(--red)"}}>残 <strong>{fmt(remaining)}</strong></span>}
+              </div>
+            </div>
+          );
+        })}
+      </div>
+    </div>
+  );
+}
+
+// 案件詳細から開く、請求1件の小さな確認窓（入管案件・一般案件で共通）
+function CasePayPopup({p,clients,subtitle,onClose,onNavigateToPayment}){
+  const total=calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
+  const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
+  const remaining=total-paid;
+  const cell=(label,val)=><div><span className="lbl">{label}</span>{val}</div>;
+  return(
+    <div onClick={onClose} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"var(--overlay)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9000}}>
+      <div className="modal" onClick={e=>e.stopPropagation()} style={{maxWidth:480,width:"90%",position:"relative"}}>
+        <button className="b ico" onClick={onClose} title="閉じる" style={{position:"absolute",top:"var(--sp-lg)",right:"var(--sp-lg)"}}>✕</button>
+        <div className="modal-t" style={{marginBottom:"var(--sp-xs)",paddingRight:"var(--sp-2xl)"}}>{displayBillTo(p,clients)||"—"}</div>
+        <div style={{color:"var(--text2)",marginBottom:"var(--sp-lg)"}}>{subtitle}</div>
+        <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"var(--sp-md) var(--sp-xl)"}}>
+          {cell("請求額",fmt(total))}
+          {cell("入金済",fmt(paid))}
+          {cell("残額",<span style={{color:"var(--red)",fontWeight:"var(--fw-medium)"}}>{fmt(remaining)}</span>)}
+          {cell("支払期限",p.due_date||"未設定")}
+          {cell("請求書番号",p.invoice_number||"—")}
+          {cell("請求日",p.invoice_date||"—")}
+        </div>
+        {onNavigateToPayment&&<div style={{display:"flex",justifyContent:"flex-end",marginTop:"var(--sp-xl)"}}>
+          <button className="b pri" onClick={()=>{onClose();onNavigateToPayment(p.payment_id);}}>報酬管理で開く →</button>
+        </div>}
+      </div>
+    </div>
+  );
+}
+
+// 書類チェックの1行（□を押すたび 未取得→取得済→提出済→未取得）。右端の操作は children で渡す。
+function DocCheckRow({doc,editing,editName,setEditName,onCycle,onStartEdit,onSaveEdit,onCancelEdit,editNote,children}){
+  const isIrr=doc.status==="不要";
+  const done=doc.status==="取得済"||doc.status==="提出済";
+  const cls="chk"+(doc.status==="取得済"?" got":doc.status==="提出済"?" sub":isIrr?" no":"");
+  const stateStyle={fontSize:"var(--fs-xs)",fontWeight:"var(--fw-medium)",flexShrink:0};
+  return(
+    <div className={cls} style={{display:"flex",marginBottom:"var(--sp-2xs)"}}>
+      <i onClick={()=>!isIrr&&onCycle()} style={{cursor:isIrr?"default":"pointer"}}>{done?"✓":""}</i>
+      {editing?(
+        <div style={{flex:1,minWidth:0,display:"flex",flexDirection:"column",gap:"var(--sp-2xs)"}}>
+          <input className="in" autoFocus value={editName} onChange={e=>setEditName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")onSaveEdit();if(e.key==="Escape")onCancelEdit();}} onBlur={onSaveEdit}/>
+          {editNote&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text3)",lineHeight:"var(--lh-tight)"}}>{editNote}</span>}
+        </div>
+      ):(
+        <span className="chk-n" style={{flex:1,minWidth:0}}>{doc.name}</span>
+      )}
+      {!editing&&doc.status==="提出済"&&<span style={{...stateStyle,color:"var(--grn)"}}>提出済</span>}
+      {!editing&&doc.status==="取得済"&&<span style={{...stateStyle,color:"var(--yel)"}}>取得済</span>}
+      {!editing&&<EditBtn onClick={onStartEdit} title="書類名を編集"/>}
+      {!editing&&children}
+    </div>
+  );
 }
 
 function sanitizeDate(v){
@@ -6715,45 +6903,45 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
   }
 
   return(
-    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:isMobile?"0 0 12px":"0 18px 18px",display:"flex",flexDirection:"column",gap:0}}>
+    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:isMobile?"0 0 var(--sp-lg)":"0 var(--sp-xl) var(--sp-xl)",display:"flex",flexDirection:"column",gap:0}}>
       {/* ヘッダー */}
       <div className="sec">
-        <div style={{display:"flex",flexDirection:isMobile?"column":"row",justifyContent:"space-between",alignItems:isMobile?"stretch":"flex-start",gap:isMobile?10:0,marginBottom:12}}>
+        <div style={{display:"flex",flexDirection:isMobile?"column":"row",justifyContent:"space-between",alignItems:isMobile?"stretch":"flex-start",gap:isMobile?"var(--sp-md)":0,marginBottom:"var(--sp-lg)"}}>
           <div>
-            {c.applicant&&<div style={{fontSize:16,fontWeight:600,marginBottom:2,display:"flex",alignItems:"center",gap:6}}>
-              {client?<span onClick={()=>setShowClientModal(true)} style={{cursor:"pointer",borderBottom:"1px dashed #999"}} title="クライアント情報を表示">{c.applicant}</span>:<span>{c.applicant}</span>}
+            {c.applicant&&<div style={{fontSize:"var(--fs-md)",fontWeight:"var(--fw-bold)",marginBottom:"var(--sp-2xs)",display:"flex",alignItems:"center",gap:"var(--sp-sm)"}}>
+              {client?<span onClick={()=>setShowClientModal(true)} style={{cursor:"pointer",borderBottom:"1px dashed var(--border2)"}} title="クライアント情報を表示">{c.applicant}</span>:<span>{c.applicant}</span>}
             </div>}
-            <div style={{display:"flex",alignItems:"flex-start",gap:4,marginBottom:3}}>
+            <div style={{display:"flex",alignItems:"flex-start",gap:"var(--sp-xs)",marginBottom:"var(--sp-xs)"}}>
               <AutoGrowTitleInput inputRef={titleRef} value={c.case_title||""}
                 onChange={v=>updateField("case_title",v)}
                 placeholder="件名（例: 技能（調理）COE）"
-                style={{fontSize:13,color:c.applicant?"var(--text3)":"#1a1a1a",fontWeight:c.applicant?400:500,padding:"3px 6px",borderRadius:4,border:"0.5px solid transparent",background:"transparent",flex:1,minWidth:0}}
-                onFocus={e=>{e.target.style.border="0.5px solid rgba(0,0,0,0.15)";e.target.style.background="var(--bg2)";}}
-                onBlur={e=>{e.target.style.border="0.5px solid transparent";e.target.style.background="transparent";}}/>
+                style={{fontSize:"var(--fs-base)",color:c.applicant?"var(--text3)":"var(--text)",fontWeight:c.applicant?"var(--fw-regular)":"var(--fw-medium)",padding:"var(--sp-2xs) var(--sp-sm)",borderRadius:"var(--r-badge)",border:"var(--line) solid transparent",background:"transparent",flex:1,minWidth:0}}
+                onFocus={e=>{e.target.style.borderColor="var(--border2)";e.target.style.background="var(--bg2)";}}
+                onBlur={e=>{e.target.style.borderColor="transparent";e.target.style.background="transparent";}}/>
               <EditBtn onClick={()=>titleRef.current&&titleRef.current.focus()} title="件名を編集"/>
             </div>
-            <div style={{display:"flex",alignItems:"center",gap:8,flexWrap:"wrap"}}>
-              <span style={{fontSize:12,color:"#666"}}>{client?.name_roman}</span>
-              {metaLabel&&<><span style={{fontSize:11,color:"#999"}}>·</span><span style={{fontSize:11,color:"#666"}}>{metaLabel}</span></>}
-              {c.template_id&&<button onClick={()=>setShowPreview(true)} style={{fontSize:10,padding:"2px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid #378ADD",background:"#E6F1FB",color:"#185FA5"}}>書類一覧</button>}
+            <div style={{display:"flex",alignItems:"center",gap:"var(--sp-md)",flexWrap:"wrap"}}>
+              <span style={{fontSize:"var(--fs-sm)",color:"var(--text2)"}}>{client?.name_roman}</span>
+              {metaLabel&&<><span style={{fontSize:"var(--fs-xs)",color:"var(--text3)"}}>·</span><span style={{fontSize:"var(--fs-xs)",color:"var(--text2)"}}>{metaLabel}</span></>}
+              {c.template_id&&<button className="b blue sm" onClick={()=>setShowPreview(true)}>書類一覧</button>}
             </div>
           </div>
-          <div style={{display:"flex",gap:8,alignItems:"center"}}>
-            <select value={c.status} onChange={e=>updateField("status",e.target.value)} style={{fontSize:12,padding:"4px 8px",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.2)",background:"var(--bg2)",cursor:"pointer"}}>
+          <div style={{display:"flex",gap:"var(--sp-md)",alignItems:"center"}}>
+            <select className="in" value={c.status} onChange={e=>updateField("status",e.target.value)} style={{width:"auto",cursor:"pointer"}}>
               {[...new Set([...CASE_STATUS_LIST,c.status])].map(s=><option key={s}>{s}</option>)}
             </select>
-            {onDelete&&<button onClick={onDelete} style={{fontSize:10,padding:"4px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid #A32D2D",background:"transparent",color:"#A32D2D"}}>🗑 削除</button>}
+            {onDelete&&<button className="b dng sm" onClick={onDelete}>🗑 削除</button>}
           </div>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:10,marginBottom:10}}>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"var(--sp-lg)",marginBottom:"var(--sp-lg)"}}>
           <div>
-            <div style={{fontSize:10,color:"#999",marginBottom:3}}>申請人</div>
-            <input value={c.applicant||""} onChange={e=>updateField("applicant",e.target.value)} placeholder="申請人名（例: THAPA RAM+SITA）" style={{fontSize:13,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/>
+            <div className="lbl">申請人</div>
+            <input className="in" value={c.applicant||""} onChange={e=>updateField("applicant",e.target.value)} placeholder="申請人名（例: THAPA RAM+SITA）"/>
           </div>
           <div>
-            <div style={{fontSize:10,color:"#999",marginBottom:3}}>依頼主（会社・個人）</div>
-            <div style={{display:"flex",gap:4}}>
-              <select value={c.requester_id||""}
+            <div className="lbl">依頼主（会社・個人）</div>
+            <div style={{display:"flex",gap:"var(--sp-xs)"}}>
+              <select className="in" value={c.requester_id||""}
                 onChange={e=>{
                   if(e.target.value){
                     const co=(companies||[]).find(co=>co.company_id===e.target.value);
@@ -6762,132 +6950,87 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
                     onUpdate({...c,requester:"",requester_id:""});
                   }
                 }}
-                style={{width:120,fontSize:11,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}>
+                style={{width:120,flex:"none"}}>
                 <option value="">会社を選択</option>
                 {(companies||[]).filter(co=>co.status!=="inactive").map(co=>(
                   <option key={co.company_id} value={co.company_id}>{co.name}{co.status==="changing"?" 🔄":""}</option>
                 ))}
               </select>
-              <input value={c.requester||""}
+              <input className="in" value={c.requester||""}
                 onChange={e=>onUpdate({...c,requester:e.target.value,requester_id:""})}
                 placeholder="直接入力も可"
-                style={{flex:1,fontSize:13,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>
+                style={{flex:1,minWidth:0}}/>
             </div>
           </div>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:10,marginBottom:10}}>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:"var(--sp-lg)",marginBottom:"var(--sp-lg)"}}>
           {[["受任日","accepted_date"],["申請日","applied_date"],["結果日","result_date"]].map(([label,field])=>(
-            <div key={field}><div style={{fontSize:10,color:"#999",marginBottom:3}}>{label}</div>
-              <DateInput max="9999-12-31" min="1900-01-01" value={c[field]||""} onChange={v=>updateField(field,v||null)} style={{fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
+            <div key={field}><div className="lbl">{label}</div>
+              <DateInput className="in" max="9999-12-31" min="1900-01-01" value={c[field]||""} onChange={v=>updateField(field,v||null)}/></div>
           ))}
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:10,marginBottom:10}}>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>受付番号</div>
-            <input value={c.receipt_number||""} onChange={e=>updateField("receipt_number",e.target.value)} placeholder="東オン認XXXXXXXX" style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>職務上請求番号</div>
-            <textarea value={c.official_req_no||""} onChange={e=>updateField("official_req_no",e.target.value)} rows={1} placeholder="複数はカンマまたは改行区切り" style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical",fontFamily:"inherit",lineHeight:1.5}}/></div>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"var(--sp-lg)"}}>
+          <div><div className="lbl">受付番号</div>
+            <input className="in" value={c.receipt_number||""} onChange={e=>updateField("receipt_number",e.target.value)} placeholder="東オン認XXXXXXXX"/></div>
+          <div><div className="lbl">職務上請求番号</div>
+            <textarea className="in" value={c.official_req_no||""} onChange={e=>updateField("official_req_no",e.target.value)} rows={1} placeholder="複数はカンマまたは改行区切り" style={{resize:"vertical"}}/></div>
         </div>
       </div>
 
       {/* 報酬・入金サマリー */}
-      {(()=>{
-        const myPayments=(payments||[]).filter(p=>(p.case_ids||[]).includes(c.case_id));
-        if(myPayments.length===0)return null;
-        return(
-          <div className="sec">
-            <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>💴 報酬・入金</div>
-            <div style={{display:"flex",flexDirection:"column",gap:8}}>
-              {myPayments.map(p=>{
-                const isBundle=p.case_ids.length>1;
-                const myItems=isBundle?(p.items||[]).filter(it=>it.applicant&&c.applicant&&it.applicant===c.applicant):(p.items||[]);
-                const total=myItems.length>0?calcTaxedTotal(calcItemsTotal(myItems),p.tax_mode||"tax_incl")+(isBundle?0:calcExpBillable(p.expenses)):calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
-                const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
-                const myPaid=isBundle&&myItems.length>0?null:paid;
-                const remaining=myPaid!==null?total-myPaid:null;
-                const status=myPaid!==null?(myPaid>=total&&total>0?"入金済":myPaid>0?"一部入金":(p.invoice_date?"請求済":"未請求")):(p.invoice_date?"請求済":"未請求");
-                const stColor=status==="入金済"?"#3B6D11":status==="一部入金"?"#854F0B":status==="請求済"?"#185FA5":"#999";
-                const stBg=status==="入金済"?"#EAF3DE":status==="一部入金"?"#FAEEDA":status==="請求済"?"#E6F1FB":"#F5F5F5";
-                return(
-                  <div key={p.payment_id} onClick={()=>setOpenPaymentModal(p)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 12px",background:"var(--bg2)",borderRadius:6,cursor:"pointer",border:"0.5px solid rgba(0,0,0,0.05)"}}>
-                    <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0,flex:1}}>
-                      <span style={{fontSize:11,fontWeight:500,padding:"2px 8px",borderRadius:3,background:stBg,color:stColor,whiteSpace:"nowrap"}}>{status}</span>
-                      <span style={{fontSize:12,color:"#666",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{displayBillTo(p,clients)||"—"}{isBundle&&<span style={{fontSize:10,marginLeft:4,color:"#999"}}>まとめ{p.case_ids.length}件</span>}</span>
-                    </div>
-                    <div style={{display:"flex",gap:14,alignItems:"center",fontSize:12,whiteSpace:"nowrap"}}>
-                      <span style={{color:"#666"}}>請求 <strong>{fmt(total)}</strong></span>
-                      {myPaid!==null&&myPaid>0&&<span style={{color:"#666"}}>入金 <strong>{fmt(myPaid)}</strong></span>}
-                      {remaining!==null&&remaining>0&&myPaid>0&&<span style={{color:"#A32D2D"}}>残 <strong>{fmt(remaining)}</strong></span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })()}
+      <CasePaySummary c={c} payments={payments} clients={clients} onOpen={setOpenPaymentModal}/>
 
       {/* 書類チェックリスト */}
       <div className="sec">
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-          <span style={{fontSize:12,fontWeight:500,color:"#666"}}>書類チェックリスト</span>
-          <div style={{display:"flex",alignItems:"center",gap:8}}>
+        <div className="card-t">
+          <span>書類チェックリスト</span>
+          <div style={{display:"flex",alignItems:"center",gap:"var(--sp-md)"}}>
             {total>0&&<>
-              <span style={{fontSize:11,color:"#999"}}>提出済 {submitted}/{total}</span>
-              <div style={{width:80,height:5,background:"#eee",borderRadius:3,overflow:"hidden"}}><div style={{width:`${pct}%`,height:"100%",background:"#1D9E75",borderRadius:3}}/></div>
-              <span style={{fontSize:11,color:"#3B6D11",fontWeight:500}}>{pct}%</span>
+              <span className="cnt">提出済 {submitted}/{total}</span>
+              <div style={{width:80,height:4,background:"var(--bg2)",borderRadius:"var(--r-pill)",overflow:"hidden"}}><div style={{width:`${pct}%`,height:"100%",background:"var(--grn)"}}/></div>
+              <span className="cnt" style={{color:"var(--grn)"}}>{pct}%</span>
             </>}
-            {total>0&&onSaveAsTemplate&&<button onClick={saveAsTemplate} title="この書類リストをマスターのテンプレートとして保存します" style={{fontSize:10,padding:"3px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid #1D9E75",background:"#F5FBF0",color:"#1D7A57",whiteSpace:"nowrap"}}>🗂 テンプレート化</button>}
+            {total>0&&onSaveAsTemplate&&<button className="b sm" onClick={saveAsTemplate} title="この書類リストをマスターのテンプレートとして保存します">🗂 テンプレート化</button>}
           </div>
         </div>
-        {total===0&&<div style={{padding:"14px 12px",textAlign:"center",background:"var(--bg2)",borderRadius:8,marginBottom:10}}>
-          <div style={{fontSize:12,color:"#666",marginBottom:8}}>書類リストはまだありません</div>
-          <button onClick={()=>setShowApplyTpl(true)} style={{fontSize:12,padding:"6px 14px",cursor:"pointer",borderRadius:6,border:"0.5px solid #378ADD",background:"#E6F1FB",color:"#185FA5",fontWeight:500}}>📋 テンプレートを適用</button>
-          <div style={{fontSize:11,color:"#999",marginTop:8,lineHeight:1.5}}>または下の入力欄から手動で書類を追加できます</div>
+        {total===0&&<div style={{padding:"var(--sp-lg)",textAlign:"center",background:"var(--bg2)",borderRadius:"var(--r-card)",marginBottom:"var(--sp-md)"}}>
+          <div style={{color:"var(--text2)",marginBottom:"var(--sp-md)"}}>書類リストはまだありません</div>
+          <button className="b blue" onClick={()=>setShowApplyTpl(true)}>📋 テンプレートを適用</button>
+          <div style={{fontSize:"var(--fs-xs)",color:"var(--text3)",marginTop:"var(--sp-md)",lineHeight:"var(--lh-body)"}}>または下の入力欄から手動で書類を追加できます</div>
         </div>}
         {groups.map(group=>(
           <div key={group||"none"}>
-            {group&&<div style={{fontSize:11,color:"#999",fontWeight:500,marginBottom:4,marginTop:8,paddingLeft:6,borderLeft:"2px solid #D3D1C7"}}>{group}</div>}
+            {group&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text3)",fontWeight:"var(--fw-medium)",margin:"var(--sp-md) 0 var(--sp-xs)",paddingLeft:"var(--sp-sm)",borderLeft:"2px solid var(--border2)"}}>{group}</div>}
             {c.docs.filter(d=>d.group===group).map(doc=>{
-              const s=DOC_STATUS_STYLE[doc.status]||DOC_STATUS_STYLE["未取得"];
               const isIrr=doc.status==="不要";
               return(
-                <div key={doc.id} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:6,marginBottom:3,background:s.bg}}>
-                  <div onClick={()=>!isIrr&&cycleDoc(doc.id)} style={{width:18,height:18,borderRadius:4,border:`1.5px solid ${s.chkBorder}`,background:s.chkBg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:isIrr?"default":"pointer",opacity:isIrr?0.3:1}}>
-                    {(doc.status==="取得済"||doc.status==="提出済")&&<span style={{color:"#fff",fontSize:10}}>✓</span>}
-                  </div>
-                  {editingDocId===doc.id?(
-                    <div style={{flex:1,display:"flex",flexDirection:"column",gap:2}}>
-                      <input autoFocus value={editDocName} onChange={e=>setEditDocName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")saveEditDoc(doc.id);if(e.key==="Escape")setEditingDocId(null);}} onBlur={()=>saveEditDoc(doc.id)} style={{width:"100%",fontSize:12,padding:"3px 6px",borderRadius:4,border:"0.5px solid #378ADD",background:"var(--bg2)"}}/>
-                      {isTemplateDoc(doc)&&<span style={{fontSize:10,color:"#999",lineHeight:1.3}}>※この案件のみに反映されます（テンプレートは変わりません）</span>}
-                    </div>
-                  ):(
-                    <span style={{flex:1,fontSize:12,color:s.textColor,textDecoration:isIrr?"line-through":""}}>{doc.name}</span>
-                  )}
-                  {editingDocId!==doc.id&&doc.status==="提出済"&&<span style={{fontSize:10,color:"#3B6D11",fontWeight:500}}>提出済</span>}
-                  {editingDocId!==doc.id&&doc.status==="取得済"&&<span style={{fontSize:10,color:"#854F0B",fontWeight:500}}>取得済</span>}
-                  {editingDocId!==doc.id&&<EditBtn onClick={()=>startEditDoc(doc)} title="書類名を編集"/>}
-                  {editingDocId!==doc.id&&<button onClick={()=>setDocStatus(doc.id,isIrr?"未取得":"不要")} style={{fontSize:10,padding:"1px 5px",borderRadius:3,border:"0.5px solid #ddd",background:"transparent",cursor:"pointer",color:isIrr?"#999":"#ddd",flexShrink:0}}>{isIrr?"戻す":"不要"}</button>}
-                </div>
+                <DocCheckRow key={doc.id} doc={doc}
+                  editing={editingDocId===doc.id} editName={editDocName} setEditName={setEditDocName}
+                  onCycle={()=>cycleDoc(doc.id)} onStartEdit={()=>startEditDoc(doc)}
+                  onSaveEdit={()=>saveEditDoc(doc.id)} onCancelEdit={()=>setEditingDocId(null)}
+                  editNote={isTemplateDoc(doc)?"※この案件のみに反映されます（テンプレートは変わりません）":""}>
+                  <button className="b ico" onClick={()=>setDocStatus(doc.id,isIrr?"未取得":"不要")} style={{flexShrink:0}}>{isIrr?"戻す":"不要"}</button>
+                </DocCheckRow>
               );
             })}
           </div>
         ))}
-        <div style={{marginTop:10,display:"flex",gap:6}}>
-          <input value={newDocName} onChange={e=>setNewDocName(e.target.value)} placeholder="書類名を入力…" style={{flex:1,fontSize:12,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}} onKeyDown={e=>e.key==="Enter"&&addDoc()}/>
-          <button onClick={addDoc} style={{fontSize:11,padding:"5px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 追加</button>
+        <div style={{marginTop:"var(--sp-md)",display:"flex",gap:"var(--sp-sm)"}}>
+          <input className="in" value={newDocName} onChange={e=>setNewDocName(e.target.value)} placeholder="書類名を入力…" style={{flex:1,minWidth:0}} onKeyDown={e=>e.key==="Enter"&&addDoc()}/>
+          <button className="b" onClick={addDoc}>+ 追加</button>
         </div>
       </div>
 
       {/* ヒアリング */}
       {c.hearing_items&&c.hearing_items.length>0&&(
         <div className="sec">
-          <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>ヒアリング項目</div>
+          <div className="card-t">ヒアリング項目</div>
           {c.hearing_items.map((item,i)=>(
-            <div key={i} style={{marginBottom:12}}>
-              <div style={{fontSize:12,color:"#444",marginBottom:5}}>{item.label}</div>
+            <div key={i} style={{marginBottom:i<c.hearing_items.length-1?"var(--sp-lg)":0}}>
+              <div className="lbl">{item.label}</div>
               {item.type==="date"?(
-                <DateInput value={item.date||""} onChange={v=>updateHearing(i,"date",v)} max="9999-12-31" min="1900-01-01" style={{width:"100%",fontSize:12,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>
-              ):<input value={item.answer||""} onChange={e=>updateHearing(i,"answer",e.target.value)} onBlur={e=>{if(item.link&&item.type!=="date"&&client&&onUpdateClient){if(!client[item.link]&&e.target.value){onUpdateClient(client.client_id,{[item.link]:e.target.value});}}}} placeholder="回答を入力…" style={{width:"100%",fontSize:12,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>}
+                <DateInput className="in" value={item.date||""} onChange={v=>updateHearing(i,"date",v)} max="9999-12-31" min="1900-01-01"/>
+              ):<input className="in" value={item.answer||""} onChange={e=>updateHearing(i,"answer",e.target.value)} onBlur={e=>{if(item.link&&item.type!=="date"&&client&&onUpdateClient){if(!client[item.link]&&e.target.value){onUpdateClient(client.client_id,{[item.link]:e.target.value});}}}} placeholder="回答を入力…"/>}
             </div>
           ))}
         </div>
@@ -6895,43 +7038,44 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
 
       {/* 追加資料対応 */}
       <div className="sec">
-        <div onClick={()=>setAddlReqOpen(o=>!o)} style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:addlReqOpen?10:0,display:"flex",alignItems:"center",gap:6,cursor:"pointer",userSelect:"none"}}>
-          <span style={{fontSize:10,color:"#999",width:10,display:"inline-block",textAlign:"center"}}>{addlReqOpen?"▼":"▶"}</span>
-          <span>追加資料対応履歴{(c.additional_requests||[]).length>0&&<span style={{fontSize:10,color:"#A32D2D",marginLeft:6,fontWeight:500}}>{(c.additional_requests||[]).length}件</span>}</span>
+        <div className="card-t" onClick={()=>setAddlReqOpen(o=>!o)} style={{justifyContent:"flex-start",gap:"var(--sp-sm)",marginBottom:addlReqOpen?"var(--sp-lg)":0,cursor:"pointer",userSelect:"none"}}>
+          <span style={{fontSize:"var(--fs-xs)",color:"var(--text3)",width:10,display:"inline-block",textAlign:"center"}}>{addlReqOpen?"▼":"▶"}</span>
+          <span>追加資料対応履歴</span>
+          {(c.additional_requests||[]).length>0&&<span className="cnt" style={{color:"var(--red)"}}>{(c.additional_requests||[]).length}件</span>}
         </div>
         {addlReqOpen&&(<>
         {sortByDateDesc(c.additional_requests||[],"requested_date",false).map(r=>{
           const isSubmitted=!!r.submitted_date;
           const deadlineDays=r.deadline_date?Math.ceil((new Date(r.deadline_date)-new Date(new Date().toDateString()))/86400000):null;
           return(
-            <div key={r.id} style={{padding:"10px 12px",background:isSubmitted?"#F5FBF0":"#FCEBEB",borderRadius:6,marginBottom:6,border:`0.5px solid ${isSubmitted?"#1D9E75":"#F7C1C1"}`}}>
-              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:5}}>
-                <span style={{fontSize:11,color:isSubmitted?"#3B6D11":"#A32D2D",fontWeight:500}}>要請日 {r.requested_date}</span>
-                {isSubmitted?<span style={{fontSize:10,padding:"1px 6px",borderRadius:3,background:"#EAF3DE",color:"#3B6D11",fontWeight:500}}>提出済 {r.submitted_date}</span>
-                  :r.deadline_date?<span style={{fontSize:10,padding:"1px 6px",borderRadius:3,background:deadlineDays<=3?"#FCEBEB":"#FAEEDA",color:deadlineDays<=3?"#A32D2D":"#854F0B",fontWeight:500}}>締切 {r.deadline_date}{deadlineDays!==null?` (残${deadlineDays}日)`:""}</span>:null}
+            <div key={r.id} style={{padding:"var(--sp-md) var(--sp-lg)",background:isSubmitted?"var(--grn-bg)":"var(--red-bg)",borderRadius:"var(--r-control)",marginBottom:"var(--sp-sm)"}}>
+              <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"var(--sp-xs)"}}>
+                <span style={{fontSize:"var(--fs-xs)",color:isSubmitted?"var(--grn)":"var(--red)",fontWeight:"var(--fw-medium)"}}>要請日 {r.requested_date}</span>
+                {isSubmitted?<span style={{fontSize:"var(--fs-xs)",color:"var(--grn)",fontWeight:"var(--fw-medium)"}}>提出済 {r.submitted_date}</span>
+                  :r.deadline_date?<span style={{fontSize:"var(--fs-xs)",color:deadlineDays<=3?"var(--red)":"var(--yel)",fontWeight:"var(--fw-medium)"}}>締切 {r.deadline_date}{deadlineDays!==null?` (残${deadlineDays}日)`:""}</span>:null}
               </div>
               {(Array.isArray(r.requested_docs)?r.requested_docs:[r.requested_docs]).map((d,di)=>(
-                <div key={di} style={{fontSize:12,fontWeight:500,display:"flex",alignItems:"center",gap:5,marginBottom:2}}>
-                  <span style={{width:4,height:4,borderRadius:"50%",background:"#A32D2D",flexShrink:0}}/>
+                <div key={di} style={{fontSize:"var(--fs-sm)",fontWeight:"var(--fw-medium)",display:"flex",alignItems:"center",gap:"var(--sp-sm)",marginBottom:"var(--sp-2xs)"}}>
+                  <span style={{width:4,height:4,borderRadius:"var(--r-pill)",background:"var(--red)",flexShrink:0}}/>
                   {d}
                 </div>
               ))}
-              {r.submission_method&&<div style={{display:"flex",alignItems:"center",gap:8,marginTop:3}}><span style={{fontSize:11,padding:"1px 6px",borderRadius:3,...(r.submission_method==="窓口持参"?{background:"#E3F3E9",color:"#2E7D4F"}:{background:"#EEEDFE",color:"#534AB7"})}}>{r.submission_method}</span>{r.tracking_number&&<span style={{fontSize:11,color:"#666"}}>追跡: {r.tracking_number}</span>}</div>}
-              {r.memo&&<div style={{fontSize:11,padding:"3px 8px",background:"rgba(0,0,0,0.04)",borderRadius:4,color:"#555",marginTop:4}}>メモ: {r.memo}</div>}
-              <div style={{display:"flex",justifyContent:"flex-end",marginTop:6}}>
+              {r.submission_method&&<div style={{display:"flex",alignItems:"center",gap:"var(--sp-md)",marginTop:"var(--sp-xs)"}}><Bd tone={r.submission_method==="窓口持参"?"grn":"pur"}>{r.submission_method}</Bd>{r.tracking_number&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text2)"}}>追跡: {r.tracking_number}</span>}</div>}
+              {r.memo&&<div style={{fontSize:"var(--fs-xs)",padding:"var(--sp-2xs) var(--sp-md)",background:"var(--border-subtle)",borderRadius:"var(--r-badge)",color:"var(--text2)",marginTop:"var(--sp-xs)"}}>メモ: {r.memo}</div>}
+              <div style={{display:"flex",justifyContent:"flex-end",marginTop:"var(--sp-sm)"}}>
                 <EditBtn onClick={()=>startEditReq(r)}/>
               </div>
             </div>
           );
         })}
-        <div style={{background:"var(--bg2)",borderRadius:8,padding:"10px 12px"}}>
-          <div style={{display:"flex",justifyContent:"space-between",marginBottom:8}}><span style={{fontSize:10,color:editReqId?"#185FA5":"#999",fontWeight:editReqId?500:400}}>{editReqId?"記録を編集中":"追加資料要請を記録"}</span>{editReqId&&<button onClick={resetReqForm} style={{fontSize:10,padding:"1px 7px",cursor:"pointer",borderRadius:3,border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"#999"}}>キャンセル</button>}</div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>要請日</div><DateInput max="9999-12-31" min="1900-01-01" value={newReqDate} onChange={v=>setNewReqDate(v)} style={{width:"100%",fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>提出締切日</div><DateInput max="9999-12-31" min="1900-01-01" value={newReqDeadline} onChange={v=>setNewReqDeadline(v)} style={{width:"100%",fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
+        <div className="card" style={{padding:"var(--sp-lg)"}}>
+          <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:"var(--sp-md)"}}><span style={{fontSize:"var(--fs-xs)",color:editReqId?"var(--accent-text)":"var(--text3)",fontWeight:"var(--fw-medium)"}}>{editReqId?"記録を編集中":"追加資料要請を記録"}</span>{editReqId&&<button className="b sm" onClick={resetReqForm}>キャンセル</button>}</div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"var(--sp-md)",marginBottom:"var(--sp-md)"}}>
+            <div><div className="lbl">要請日</div><DateInput className="in" max="9999-12-31" min="1900-01-01" value={newReqDate} onChange={v=>setNewReqDate(v)}/></div>
+            <div><div className="lbl">提出締切日</div><DateInput className="in" max="9999-12-31" min="1900-01-01" value={newReqDeadline} onChange={v=>setNewReqDeadline(v)}/></div>
           </div>
-          <div style={{marginBottom:6}}>
-            <div style={{fontSize:10,color:"#999",marginBottom:4}}>要請された書類</div>
+          <div style={{marginBottom:"var(--sp-md)"}}>
+            <div className="lbl">要請された書類</div>
             {/* プリセット＋履歴ボタン */}
             {(()=>{
               const current=new Set(newReqDocs.filter(d=>d.trim()));
@@ -6943,44 +7087,34 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
               const historyOnly=[...pastDocs].filter(d=>!presetSet.has(d));
               const addDocName=(name)=>{if(current.has(name))return;const empty=newReqDocs.findIndex(d=>!d.trim());if(empty>=0){const a=[...newReqDocs];a[empty]=name;setNewReqDocs(a);}else{setNewReqDocs([...newReqDocs,name]);}};
               return(
-                <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:6}}>
+                <div style={{display:"flex",gap:"var(--sp-xs)",flexWrap:"wrap",alignItems:"center",marginBottom:"var(--sp-sm)"}}>
                   {ADD_REQ_PRESETS.map(p=>(
-                    <button key={p} onClick={()=>addDocName(p)} disabled={current.has(p)}
-                      style={{fontSize:10,padding:"2px 7px",borderRadius:4,border:"0.5px solid",cursor:current.has(p)?"default":"pointer",
-                        borderColor:current.has(p)?"#ddd":"#A32D2D",background:current.has(p)?"#f5f5f3":"#FCEBEB",
-                        color:current.has(p)?"#ccc":"#A32D2D",opacity:current.has(p)?0.5:1}}>
-                      + {p}
-                    </button>
+                    <button key={p} className="chipf" onClick={()=>addDocName(p)} disabled={current.has(p)}>+ {p}</button>
                   ))}
-                  {historyOnly.length>0&&<span style={{fontSize:9,color:"#999",padding:"3px 0"}}>｜履歴:</span>}
+                  {historyOnly.length>0&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text3)"}}>｜履歴:</span>}
                   {historyOnly.map(h=>(
-                    <button key={h} onClick={()=>addDocName(h)} disabled={current.has(h)}
-                      style={{fontSize:10,padding:"2px 7px",borderRadius:4,border:"0.5px solid",cursor:current.has(h)?"default":"pointer",
-                        borderColor:current.has(h)?"#ddd":"#854F0B",background:current.has(h)?"#f5f5f3":"#FAEEDA",
-                        color:current.has(h)?"#ccc":"#854F0B",opacity:current.has(h)?0.5:1}}>
-                      + {h}
-                    </button>
+                    <button key={h} className="chipf" onClick={()=>addDocName(h)} disabled={current.has(h)}>+ {h}</button>
                   ))}
                 </div>
               );
             })()}
             {newReqDocs.map((doc,di)=>(
-              <div key={di} style={{display:"flex",gap:5,marginBottom:4}}>
-                <IMEInput value={doc} onChange={v=>{const a=[...newReqDocs];a[di]=v;setNewReqDocs(a);}} placeholder={`書類名 ${di+1}`} style={{flex:1,fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/>
-                {newReqDocs.length>1&&<button onClick={()=>setNewReqDocs(newReqDocs.filter((_,i)=>i!==di))} style={{fontSize:12,padding:"2px 8px",cursor:"pointer",borderRadius:4,border:"0.5px solid #ddd",background:"transparent",color:"#ccc"}}>×</button>}
+              <div key={di} style={{display:"flex",gap:"var(--sp-xs)",marginBottom:"var(--sp-xs)"}}>
+                <IMEInput className="in" value={doc} onChange={v=>{const a=[...newReqDocs];a[di]=v;setNewReqDocs(a);}} placeholder={`書類名 ${di+1}`} style={{flex:1,minWidth:0}}/>
+                {newReqDocs.length>1&&<button className="b ico" onClick={()=>setNewReqDocs(newReqDocs.filter((_,i)=>i!==di))} title="この行を消す">×</button>}
               </div>
             ))}
-            <button onClick={()=>setNewReqDocs([...newReqDocs,""])} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:4,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#666"}}>+ 書類を追加</button>
+            <button className="b sm" onClick={()=>setNewReqDocs([...newReqDocs,""])}>+ 書類を追加</button>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:6,marginBottom:6}}>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>提出日</div><DateInput max="9999-12-31" min="1900-01-01" value={newReqSubmitDate} onChange={v=>setNewReqSubmitDate(v)} style={{width:"100%",fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>提出方法</div><select value={newReqMethod} onChange={e=>setNewReqMethod(e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}><option value="">選択</option><option value="オンラインシステム">オンラインシステム</option><option value="レターパック">レターパック</option><option value="窓口持参">窓口持参</option></select></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"var(--sp-md)",marginBottom:"var(--sp-md)"}}>
+            <div><div className="lbl">提出日</div><DateInput className="in" max="9999-12-31" min="1900-01-01" value={newReqSubmitDate} onChange={v=>setNewReqSubmitDate(v)}/></div>
+            <div><div className="lbl">提出方法</div><select className="in" value={newReqMethod} onChange={e=>setNewReqMethod(e.target.value)}><option value="">選択</option><option value="オンラインシステム">オンラインシステム</option><option value="レターパック">レターパック</option><option value="窓口持参">窓口持参</option></select></div>
           </div>
-          {newReqMethod==="レターパック"&&<div style={{marginBottom:6}}><div style={{fontSize:10,color:"#999",marginBottom:2}}>追跡番号</div><input value={newReqTracking} onChange={e=>setNewReqTracking(e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>}
-          <div style={{marginBottom:6}}><div style={{fontSize:10,color:"#999",marginBottom:2}}>メモ</div><input value={newReqMemo} onChange={e=>setNewReqMemo(e.target.value)} placeholder="例: 追加書類対応費 +5,000円" style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-          <div style={{display:"flex",gap:6}}>
-            <input value={newReqNote} onChange={e=>setNewReqNote(e.target.value)} placeholder="備考（任意）" style={{flex:1,fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/>
-            <button onClick={addAdditionalRequest} style={{fontSize:12,padding:"4px 12px",cursor:"pointer",borderRadius:5,border:"0.5px solid #A32D2D",background:"#FCEBEB",color:"#A32D2D",whiteSpace:"nowrap"}}>{editReqId?"更新":"記録"}</button>
+          {newReqMethod==="レターパック"&&<div style={{marginBottom:"var(--sp-md)"}}><div className="lbl">追跡番号</div><input className="in" value={newReqTracking} onChange={e=>setNewReqTracking(e.target.value)}/></div>}
+          <div style={{marginBottom:"var(--sp-md)"}}><div className="lbl">メモ</div><input className="in" value={newReqMemo} onChange={e=>setNewReqMemo(e.target.value)} placeholder="例: 追加書類対応費 +5,000円"/></div>
+          <div style={{display:"flex",gap:"var(--sp-sm)"}}>
+            <input className="in" value={newReqNote} onChange={e=>setNewReqNote(e.target.value)} placeholder="備考（任意）" style={{flex:1,minWidth:0}}/>
+            <button className="b blue" onClick={addAdditionalRequest}>{editReqId?"更新":"記録"}</button>
           </div>
         </div>
         </>)}
@@ -6988,8 +7122,8 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
 
       {/* 備考 */}
       <div className="sec">
-        <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:8}}>備考</div>
-        <textarea value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={2} placeholder="メモを入力…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical"}}/>
+        <div className="card-t">備考</div>
+        <textarea className="in" value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={2} placeholder="メモを入力…" style={{resize:"vertical"}}/>
       </div>
       {/* 関係者・やり取り（共通） */}
       <ContactsSection contacts={c.contacts||[]} onChange={v=>updateField("contacts",v)} rolePresets={ROLE_PRESETS_IMMIGRATION}/>
@@ -6997,36 +7131,9 @@ function CaseDetail({c,onUpdate,onDelete,clients,allCases,payments,templates,com
       {showPreview&&<TemplatePreviewModal templateId={c.template_id} templates={templates} onClose={()=>setShowPreview(false)}/>}
       {showApplyTpl&&<ApplyTemplateModal templates={templates} residenceStatus={c.residence_status} onApply={applyTemplate} onClose={()=>setShowApplyTpl(false)}/>}
       {showClientModal&&client&&<ClientInfoModal client={client} onClose={()=>setShowClientModal(false)} onOpenLedger={onNavigateToClient?()=>{setShowClientModal(false);onNavigateToClient(client.client_id);}:undefined}/>}
-      {openPaymentModal&&(()=>{
-        const p=openPaymentModal;
-        const total=calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
-        const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
-        const remaining=total-paid;
-        const caseNames=(p.case_ids||[]).map(id=>(allCases||[]).find(cc=>cc.case_id===id)).filter(Boolean).map(cc=>cc.applicant||cc.case_title).join("、");
-        return(
-          <div onClick={()=>setOpenPaymentModal(null)} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.35)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9000}}>
-            <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg)",borderRadius:12,padding:24,maxWidth:480,width:"90%",position:"relative"}}>
-              <button onClick={()=>setOpenPaymentModal(null)} style={{position:"absolute",top:12,right:14,fontSize:16,background:"transparent",border:"none",cursor:"pointer",color:"#999"}}>✕</button>
-              <div style={{fontSize:16,fontWeight:600,marginBottom:4}}>{displayBillTo(p,clients)||"—"}</div>
-              <div style={{fontSize:13,color:"#666",marginBottom:12}}>{caseNames}</div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px 16px",fontSize:13,color:"#333"}}>
-                <div><span style={{color:"#999",fontSize:11}}>請求額</span><br/>{fmt(total)}</div>
-                <div><span style={{color:"#999",fontSize:11}}>入金済</span><br/>{fmt(paid)}</div>
-                <div><span style={{color:"#999",fontSize:11}}>残額</span><br/><span style={{color:"#A32D2D",fontWeight:500}}>{fmt(remaining)}</span></div>
-                <div><span style={{color:"#999",fontSize:11}}>支払期限</span><br/>{p.due_date||"未設定"}</div>
-                <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
-                <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
-              </div>
-              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
-                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
-                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
-                  報酬管理で開く →
-                </button>
-              </div>}
-            </div>
-          </div>
-        );
-      })()}
+      {openPaymentModal&&<CasePayPopup p={openPaymentModal} clients={clients}
+        subtitle={(openPaymentModal.case_ids||[]).map(id=>(allCases||[]).find(cc=>cc.case_id===id)).filter(Boolean).map(cc=>cc.applicant||cc.case_title).join("、")}
+        onClose={()=>setOpenPaymentModal(null)} onNavigateToPayment={onNavigateToPayment}/>}
     </div>
   );
 }
@@ -7053,48 +7160,48 @@ function ContactsSection({contacts,onChange,rolePresets}){
   const ROLE_PRESETS=rolePresets||ROLE_PRESETS_IMMIGRATION;
   return(
     <div className="sec">
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#666"}}>👤 関係者</span>
-        <button onClick={startAdd} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 追加</button>
+      <div className="card-t">
+        <span>👤 関係者</span>
+        <button className="b sm" onClick={startAdd}>+ 追加</button>
       </div>
-      {contacts.length===0&&!showForm&&<div style={{fontSize:12,color:"#bbb",textAlign:"center",padding:8}}>関係者の登録はありません</div>}
+      {contacts.length===0&&!showForm&&<div style={{fontSize:"var(--fs-sm)",color:"var(--text3)",textAlign:"center",padding:"var(--sp-md)"}}>関係者の登録はありません</div>}
       {contacts.map(ct=>(
-        <div key={ct.id} style={{padding:"8px 10px",background:"var(--bg2)",borderRadius:6,marginBottom:4,display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-          <div style={{flex:1}}>
-            <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-              <span style={{fontSize:13,fontWeight:500}}>{ct.name}</span>
-              {ct.role&&<span style={{fontSize:10,padding:"1px 6px",borderRadius:3,background:"#EEEDFE",color:"#534AB7"}}>{ct.role}</span>}
+        <div key={ct.id} style={{padding:"var(--sp-md) var(--sp-lg)",background:"var(--bg2)",borderRadius:"var(--r-control)",marginBottom:"var(--sp-xs)",display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:"var(--sp-md)"}}>
+          <div style={{flex:1,minWidth:0}}>
+            <div style={{display:"flex",alignItems:"center",gap:"var(--sp-sm)",marginBottom:"var(--sp-2xs)"}}>
+              <span style={{fontWeight:"var(--fw-medium)"}}>{ct.name}</span>
+              {ct.role&&<Bd tone="pur">{ct.role}</Bd>}
             </div>
-            {ct.org&&<div style={{fontSize:11,color:"#888",marginBottom:1}}>{ct.org}</div>}
-            <div style={{display:"flex",gap:10,flexWrap:"wrap"}}>
-              {ct.phone&&<span style={{fontSize:11,color:"#666"}}>📞 {ct.phone}</span>}
-              {ct.email&&<span style={{fontSize:11,color:"#666"}}>✉ {ct.email}</span>}
+            {ct.org&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text3)",marginBottom:"var(--sp-2xs)"}}>{ct.org}</div>}
+            <div style={{display:"flex",gap:"var(--sp-lg)",flexWrap:"wrap"}}>
+              {ct.phone&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text2)"}}>📞 {ct.phone}</span>}
+              {ct.email&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text2)"}}>✉ {ct.email}</span>}
             </div>
-            {ct.note&&<div style={{fontSize:11,color:"#999",marginTop:2}}>{ct.note}</div>}
+            {ct.note&&<div style={{fontSize:"var(--fs-xs)",color:"var(--text3)",marginTop:"var(--sp-2xs)"}}>{ct.note}</div>}
           </div>
-          <div style={{display:"flex",gap:4,flexShrink:0}}>
+          <div style={{display:"flex",gap:"var(--sp-xs)",flexShrink:0}}>
             <EditBtn onClick={()=>startEdit(ct)}/>
-            <button onClick={()=>remove(ct.id)} style={{fontSize:10,padding:"2px 6px",cursor:"pointer",borderRadius:3,border:"0.5px solid #ddd",background:"transparent",color:"#ccc"}}>×</button>
+            <button className="b ico" onClick={()=>remove(ct.id)} title="削除">×</button>
           </div>
         </div>
       ))}
       {showForm&&(
-        <div style={{padding:10,background:"#FAFAF8",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.1)",marginTop:6}}>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:8,marginBottom:8}}>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>氏名・名称 *</div><input value={form.name} onChange={e=>up("name",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>関係</div>
-              <div style={{display:"flex",gap:4,flexWrap:"wrap",marginBottom:4}}>{ROLE_PRESETS.map(r=><button key={r} onClick={()=>up("role",r)} style={{fontSize:9,padding:"1px 5px",borderRadius:3,cursor:"pointer",border:"0.5px solid",borderColor:form.role===r?"#534AB7":"#ddd",background:form.role===r?"#EEEDFE":"transparent",color:form.role===r?"#534AB7":"#999"}}>{r}</button>)}</div>
-              <input value={form.role} onChange={e=>up("role",e.target.value)} placeholder="または自由入力" style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
+        <div className="card" style={{padding:"var(--sp-lg)",marginTop:"var(--sp-sm)"}}>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"var(--sp-md)",marginBottom:"var(--sp-md)"}}>
+            <div><div className="lbl">氏名・名称 *</div><input className="in" value={form.name} onChange={e=>up("name",e.target.value)}/></div>
+            <div><div className="lbl">関係</div>
+              <div style={{display:"flex",gap:"var(--sp-xs)",flexWrap:"wrap",marginBottom:"var(--sp-xs)"}}>{ROLE_PRESETS.map(r=><button key={r} className={"chipf"+(form.role===r?" on":"")} onClick={()=>up("role",r)}>{r}</button>)}</div>
+              <input className="in" value={form.role} onChange={e=>up("role",e.target.value)} placeholder="または自由入力"/></div>
           </div>
-          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:8,marginBottom:8}}>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>所属</div><input value={form.org} onChange={e=>up("org",e.target.value)} placeholder="事務所名・部署等" style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>電話</div><input value={form.phone} onChange={e=>up("phone",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>メール</div><input value={form.email} onChange={e=>up("email",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
+          <div style={{display:"grid",gridTemplateColumns:"1fr 1fr 1fr",gap:"var(--sp-md)",marginBottom:"var(--sp-md)"}}>
+            <div><div className="lbl">所属</div><input className="in" value={form.org} onChange={e=>up("org",e.target.value)} placeholder="事務所名・部署等"/></div>
+            <div><div className="lbl">電話</div><input className="in" value={form.phone} onChange={e=>up("phone",e.target.value)}/></div>
+            <div><div className="lbl">メール</div><input className="in" value={form.email} onChange={e=>up("email",e.target.value)}/></div>
           </div>
-          <div style={{marginBottom:8}}><div style={{fontSize:10,color:"#999",marginBottom:2}}>メモ</div><input value={form.note} onChange={e=>up("note",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-          <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>
-            <button onClick={()=>{setShowForm(false);setEditId(null);}} style={{fontSize:11,padding:"4px 12px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"#666"}}>キャンセル</button>
-            <button onClick={save} disabled={!form.name.trim()} style={{fontSize:11,padding:"4px 12px",cursor:"pointer",borderRadius:5,border:"0.5px solid #534AB7",background:"#EEEDFE",color:"#534AB7",fontWeight:500,opacity:form.name.trim()?1:0.5}}>{editId?"更新":"追加"}</button>
+          <div style={{marginBottom:"var(--sp-md)"}}><div className="lbl">メモ</div><input className="in" value={form.note} onChange={e=>up("note",e.target.value)}/></div>
+          <div style={{display:"flex",gap:"var(--sp-sm)",justifyContent:"flex-end"}}>
+            <button className="b sm" onClick={()=>{setShowForm(false);setEditId(null);}}>キャンセル</button>
+            <button className="b blue sm" onClick={save} disabled={!form.name.trim()}>{editId?"更新":"追加"}</button>
           </div>
         </div>
       )}
@@ -7124,43 +7231,43 @@ function CommLogSection({logs,contacts,onChange}){
   function remove(id){onChange(logs.filter(l=>l.id!==id));}
   return(
     <div className="sec">
-      <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-        <span style={{fontSize:12,fontWeight:500,color:"#666"}}>💬 やり取り履歴</span>
-        <button onClick={()=>{setEditId(null);setForm({date:new Date().toISOString().slice(0,10),contact_name:"",method:"電話",content:""});setShowForm(true);}} style={{fontSize:11,padding:"3px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 記録</button>
+      <div className="card-t">
+        <span>💬 やり取り履歴</span>
+        <button className="b sm" onClick={()=>{setEditId(null);setForm({date:new Date().toISOString().slice(0,10),contact_name:"",method:"電話",content:""});setShowForm(true);}}>+ 記録</button>
       </div>
       {showForm&&(
-        <div style={{padding:10,background:"#FAFAF8",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.1)",marginBottom:8}}>
-          <div style={{display:"grid",gridTemplateColumns:"120px 1fr 100px",gap:8,marginBottom:8}}>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>日付</div><DateInput max="9999-12-31" min="1900-01-01" value={form.date} onChange={v=>up("date",v)} style={{width:"100%",fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}/></div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>相手</div>
-              <select value={form.contact_name} onChange={e=>up("contact_name",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}><option value="">選択 or 直接入力↓</option><option value="本人">本人</option>{contacts.map(ct=><option key={ct.id} value={ct.name}>{ct.name}{ct.role?" ("+ct.role+")":""}</option>)}</select>
-              <input value={form.contact_name} onChange={e=>up("contact_name",e.target.value)} placeholder="または直接入力" style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)",marginTop:4}}/>
+        <div className="card" style={{padding:"var(--sp-lg)",marginBottom:"var(--sp-md)"}}>
+          <div style={{display:"grid",gridTemplateColumns:"140px 1fr 110px",gap:"var(--sp-md)",marginBottom:"var(--sp-md)"}}>
+            <div><div className="lbl">日付</div><DateInput className="in" max="9999-12-31" min="1900-01-01" value={form.date} onChange={v=>up("date",v)}/></div>
+            <div><div className="lbl">相手</div>
+              <select className="in" value={form.contact_name} onChange={e=>up("contact_name",e.target.value)}><option value="">選択 or 直接入力↓</option><option value="本人">本人</option>{contacts.map(ct=><option key={ct.id} value={ct.name}>{ct.name}{ct.role?" ("+ct.role+")":""}</option>)}</select>
+              <input className="in" value={form.contact_name} onChange={e=>up("contact_name",e.target.value)} placeholder="または直接入力" style={{marginTop:"var(--sp-xs)"}}/>
             </div>
-            <div><div style={{fontSize:10,color:"#999",marginBottom:2}}>手段</div><select value={form.method} onChange={e=>up("method",e.target.value)} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)"}}>{COMM_METHODS.map(m=><option key={m}>{m}</option>)}</select></div>
+            <div><div className="lbl">手段</div><select className="in" value={form.method} onChange={e=>up("method",e.target.value)}>{COMM_METHODS.map(m=><option key={m}>{m}</option>)}</select></div>
           </div>
-          <div style={{marginBottom:8}}><div style={{fontSize:10,color:"#999",marginBottom:2}}>内容 *</div><textarea value={form.content} onChange={e=>up("content",e.target.value)} rows={2} placeholder="やり取りの内容…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg)",resize:"vertical"}}/></div>
-          <div style={{display:"flex",gap:6,justifyContent:"flex-end"}}>
-            <button onClick={resetForm} style={{fontSize:11,padding:"4px 12px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"transparent",color:"#666"}}>キャンセル</button>
-            <button onClick={save} disabled={!form.content.trim()} style={{fontSize:11,padding:"4px 12px",cursor:"pointer",borderRadius:5,border:"0.5px solid #185FA5",background:"#E6F1FB",color:"#185FA5",fontWeight:500,opacity:form.content.trim()?1:0.5}}>{editId?"更新":"記録"}</button>
+          <div style={{marginBottom:"var(--sp-md)"}}><div className="lbl">内容 *</div><textarea className="in" value={form.content} onChange={e=>up("content",e.target.value)} rows={2} placeholder="やり取りの内容…" style={{resize:"vertical"}}/></div>
+          <div style={{display:"flex",gap:"var(--sp-sm)",justifyContent:"flex-end"}}>
+            <button className="b sm" onClick={resetForm}>キャンセル</button>
+            <button className="b blue sm" onClick={save} disabled={!form.content.trim()}>{editId?"更新":"記録"}</button>
           </div>
         </div>
       )}
-      {logs.length===0&&!showForm&&<div style={{fontSize:12,color:"#bbb",textAlign:"center",padding:8}}>やり取りの記録はありません</div>}
+      {logs.length===0&&!showForm&&<div style={{fontSize:"var(--fs-sm)",color:"var(--text3)",textAlign:"center",padding:"var(--sp-md)"}}>やり取りの記録はありません</div>}
       {sortByDateDesc(logs,"date").map(l=>{
         const mIcon={"電話":"📞","メール":"✉️","LINE":"💬","対面":"🤝","郵送":"📮","作業":"✍️","その他":"📝"}[l.method]||"📝";
         return(
-          <div key={l.id} style={{padding:"8px 10px",borderLeft:"2px solid #D3D1C7",marginBottom:4,marginLeft:4,display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-            <div style={{flex:1}}>
-              <div style={{display:"flex",alignItems:"center",gap:6,marginBottom:2}}>
-                <span style={{fontSize:11,color:"#999"}}>{l.date}</span>
-                <span style={{fontSize:11}}>{mIcon} {l.method}</span>
-                {l.contact_name&&<span style={{fontSize:11,color:"#534AB7",fontWeight:500}}>{l.contact_name}</span>}
+          <div key={l.id} style={{padding:"var(--sp-md) var(--sp-lg)",borderLeft:"2px solid var(--border2)",marginBottom:"var(--sp-xs)",marginLeft:"var(--sp-xs)",display:"flex",justifyContent:"space-between",alignItems:"flex-start",gap:"var(--sp-md)"}}>
+            <div style={{flex:1,minWidth:0}}>
+              <div style={{display:"flex",alignItems:"center",gap:"var(--sp-sm)",marginBottom:"var(--sp-2xs)",fontSize:"var(--fs-xs)"}}>
+                <span style={{color:"var(--text3)"}}>{l.date}</span>
+                <span>{mIcon} {l.method}</span>
+                {l.contact_name&&<span style={{color:"var(--pur)",fontWeight:"var(--fw-medium)"}}>{l.contact_name}</span>}
               </div>
-              <div style={{fontSize:12,color:"#444",whiteSpace:"pre-wrap"}}>{l.content}</div>
+              <div style={{whiteSpace:"pre-wrap",lineHeight:"var(--lh-body)"}}>{l.content}</div>
             </div>
-            <div style={{display:"flex",gap:4,flexShrink:0,alignItems:"center"}}>
+            <div style={{display:"flex",gap:"var(--sp-xs)",flexShrink:0,alignItems:"center"}}>
               <EditBtn onClick={()=>startEdit(l)}/>
-              <button onClick={()=>remove(l.id)} style={{fontSize:10,padding:"1px 5px",cursor:"pointer",borderRadius:3,border:"0.5px solid #ddd",background:"transparent",color:"#ccc"}}>×</button>
+              <button className="b ico" onClick={()=>remove(l.id)} title="削除">×</button>
             </div>
           </div>
         );
@@ -7327,126 +7434,80 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
   const linkedClient=clients.find(x=>x.client_id===c.client_id);
   const displayName=c.applicant||linkedClient?.name_roman||c.requester||"";
   return(
-    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"0 18px 18px",display:"flex",flexDirection:"column",gap:0}}>
+    <div style={{flex:1,overflowY:"auto",overflowX:"hidden",padding:"0 var(--sp-xl) var(--sp-xl)",display:"flex",flexDirection:"column",gap:0}}>
       {/* ヘッダー */}
       <div className="sec">
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:12}}>
+        <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start",marginBottom:"var(--sp-lg)"}}>
           <div>
-            {displayName&&<div style={{fontSize:16,fontWeight:600,marginBottom:2,display:"flex",alignItems:"center",gap:6}}>
-              {linkedClient?<span onClick={()=>setShowClientModal(true)} style={{cursor:"pointer",borderBottom:"1px dashed #999"}} title="クライアント情報を表示">{displayName}</span>:<span>{displayName}</span>}
+            {displayName&&<div style={{fontSize:"var(--fs-md)",fontWeight:"var(--fw-bold)",marginBottom:"var(--sp-2xs)",display:"flex",alignItems:"center",gap:"var(--sp-sm)"}}>
+              {linkedClient?<span onClick={()=>setShowClientModal(true)} style={{cursor:"pointer",borderBottom:"1px dashed var(--border2)"}} title="クライアント情報を表示">{displayName}</span>:<span>{displayName}</span>}
             </div>}
-            <div style={{display:"flex",alignItems:"flex-start",gap:4,marginBottom:3}}>
+            <div style={{display:"flex",alignItems:"flex-start",gap:"var(--sp-xs)",marginBottom:"var(--sp-xs)"}}>
               <AutoGrowTitleInput inputRef={titleRef} value={c.case_title||""} onChange={v=>updateField("case_title",v)} placeholder="件名を入力…"
-                style={{fontSize:13,fontWeight:displayName?400:500,padding:"3px 6px",borderRadius:4,border:"0.5px solid transparent",background:"transparent",flex:1,minWidth:0,color:displayName?"var(--text3)":"#1a1a1a"}}
-                onFocus={e=>{e.target.style.border="0.5px solid rgba(0,0,0,0.15)";e.target.style.background="var(--bg2)";}}
-                onBlur={e=>{e.target.style.border="0.5px solid transparent";e.target.style.background="transparent";}}/>
+                style={{fontSize:"var(--fs-base)",fontWeight:displayName?"var(--fw-regular)":"var(--fw-medium)",padding:"var(--sp-2xs) var(--sp-sm)",borderRadius:"var(--r-badge)",border:"var(--line) solid transparent",background:"transparent",flex:1,minWidth:0,color:displayName?"var(--text3)":"var(--text)"}}
+                onFocus={e=>{e.target.style.borderColor="var(--border2)";e.target.style.background="var(--bg2)";}}
+                onBlur={e=>{e.target.style.borderColor="transparent";e.target.style.background="transparent";}}/>
               <EditBtn onClick={()=>titleRef.current&&titleRef.current.focus()} title="件名を編集"/>
             </div>
-            <div style={{display:"flex",alignItems:"center",gap:6}}>
-              <select value={c.category} onChange={e=>updateField("category",e.target.value)} style={{fontSize:11,padding:"2px 6px",borderRadius:4,border:"0.5px solid rgba(0,0,0,0.15)",background:catColor.bg,color:catColor.color,fontWeight:500,cursor:"pointer"}}>{GENERAL_CASE_CATEGORIES.map(cat=><option key={cat}>{cat}</option>)}</select>
-              {c.requester&&displayName!==c.requester&&<span style={{fontSize:12,color:"#666"}}>{c.requester}</span>}
+            <div style={{display:"flex",alignItems:"center",gap:"var(--sp-sm)"}}>
+              <select className="in" value={c.category} onChange={e=>updateField("category",e.target.value)} style={{width:"auto",cursor:"pointer"}}>{GENERAL_CASE_CATEGORIES.map(cat=><option key={cat}>{cat}</option>)}</select>
+              {c.requester&&displayName!==c.requester&&<span style={{fontSize:"var(--fs-sm)",color:"var(--text2)"}}>{c.requester}</span>}
             </div>
           </div>
-          <div style={{display:"flex",gap:8,alignItems:"center"}}>
-            <select value={c.status} onChange={e=>updateField("status",e.target.value)} style={{fontSize:12,padding:"4px 8px",borderRadius:6,border:"0.5px solid rgba(0,0,0,0.2)",background:"var(--bg2)",cursor:"pointer"}}>
+          <div style={{display:"flex",gap:"var(--sp-md)",alignItems:"center"}}>
+            <select className="in" value={c.status} onChange={e=>updateField("status",e.target.value)} style={{width:"auto",cursor:"pointer"}}>
               {[...new Set([...GENERAL_STATUS_LIST,...CASE_STATUS_LIST,c.status])].map(s=><option key={s}>{s}</option>)}
             </select>
-            {onDelete&&<button onClick={onDelete} style={{fontSize:10,padding:"4px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid #A32D2D",background:"transparent",color:"#A32D2D"}}>🗑 削除</button>}
+            {onDelete&&<button className="b dng sm" onClick={onDelete}>🗑 削除</button>}
           </div>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:10,marginBottom:10}}>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:"var(--sp-lg)",marginBottom:"var(--sp-lg)"}}>
           {[["受任日","accepted_date"],["申請日","applied_date"],["完了日","result_date"]].map(([label,field])=>(
-            <div key={field}><div style={{fontSize:10,color:"#999",marginBottom:3}}>{label}</div>
-              <DateInput max="9999-12-31" min="1900-01-01" value={c[field]||""} onChange={v=>updateField(field,v||null)} style={{fontSize:12,padding:"4px 6px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
+            <div key={field}><div className="lbl">{label}</div>
+              <DateInput className="in" max="9999-12-31" min="1900-01-01" value={c[field]||""} onChange={v=>updateField(field,v||null)}/></div>
           ))}
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:10,marginBottom:10}}>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>依頼者</div>
-            <input value={c.requester||""} onChange={e=>updateField("requester",e.target.value)} style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>申請人</div>
-            <input value={c.applicant||""} onChange={e=>updateField("applicant",e.target.value)} style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr",gap:"var(--sp-lg)",marginBottom:"var(--sp-lg)"}}>
+          <div><div className="lbl">依頼者</div>
+            <input className="in" value={c.requester||""} onChange={e=>updateField("requester",e.target.value)}/></div>
+          <div><div className="lbl">申請人</div>
+            <input className="in" value={c.applicant||""} onChange={e=>updateField("applicant",e.target.value)}/></div>
         </div>
-        <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>クライアント紐づけ</div>
-          <select value={c.client_id||""} onChange={e=>{const cid=e.target.value;updateField("client_id",cid);if(cid){updateField("applicant_id",cid);const cl=clients.find(x=>x.client_id===cid);if(cl&&!c.applicant)updateField("applicant",cl.name_roman);}else{updateField("applicant_id","");}}} style={{width:"100%",fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}>
+        <div style={{marginBottom:"var(--sp-lg)"}}><div className="lbl">クライアント紐づけ</div>
+          <select className="in" value={c.client_id||""} onChange={e=>{const cid=e.target.value;updateField("client_id",cid);if(cid){updateField("applicant_id",cid);const cl=clients.find(x=>x.client_id===cid);if(cl&&!c.applicant)updateField("applicant",cl.name_roman);}else{updateField("applicant_id","");}}}>
             <option value="">なし</option>{clients.map(cl=><option key={cl.client_id} value={cl.client_id}>{cl.name_roman||cl.name_kana||cl.client_id}</option>)}
           </select>
         </div>
-        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:10}}>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>報酬</div>
-            <input type="number" value={c.fee||""} onChange={e=>updateField("fee",Number(e.target.value)||0)} style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>書類の枚数</div>
-            <input value={c.doc_count||""} onChange={e=>updateField("doc_count",e.target.value)} placeholder="例: 5" style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%"}}/></div>
-          <div><div style={{fontSize:10,color:"#999",marginBottom:3}}>職務上請求書No</div>
-            <textarea value={c.official_req_no||""} onChange={e=>updateField("official_req_no",e.target.value)} rows={1} placeholder="複数はカンマまたは改行区切り" style={{fontSize:12,padding:"4px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",width:"100%",resize:"vertical",fontFamily:"inherit",lineHeight:1.5}}/></div>
+        <div style={{display:"grid",gridTemplateColumns:isMobile?"1fr":"1fr 1fr 1fr",gap:"var(--sp-lg)"}}>
+          <div><div className="lbl">報酬</div>
+            <input className="in" type="number" value={c.fee||""} onChange={e=>updateField("fee",Number(e.target.value)||0)}/></div>
+          <div><div className="lbl">書類の枚数</div>
+            <input className="in" value={c.doc_count||""} onChange={e=>updateField("doc_count",e.target.value)} placeholder="例: 5"/></div>
+          <div><div className="lbl">職務上請求書No</div>
+            <textarea className="in" value={c.official_req_no||""} onChange={e=>updateField("official_req_no",e.target.value)} rows={1} placeholder="複数はカンマまたは改行区切り" style={{resize:"vertical"}}/></div>
         </div>
       </div>
       {/* 報酬・入金サマリー */}
-      {(()=>{
-        const myPayments=(payments||[]).filter(p=>(p.case_ids||[]).includes(c.case_id));
-        if(myPayments.length===0)return null;
-        return(
-          <div className="sec">
-            <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:10}}>💴 報酬・入金</div>
-            <div style={{display:"flex",flexDirection:"column",gap:8}}>
-              {myPayments.map(p=>{
-                const isBundle=p.case_ids.length>1;
-                const myItems=isBundle?(p.items||[]).filter(it=>it.applicant&&c.applicant&&it.applicant===c.applicant):(p.items||[]);
-                const total=myItems.length>0?calcTaxedTotal(calcItemsTotal(myItems),p.tax_mode||"tax_incl")+(isBundle?0:calcExpBillable(p.expenses)):calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
-                const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
-                const myPaid=isBundle&&myItems.length>0?null:paid;
-                const remaining=myPaid!==null?total-myPaid:null;
-                const status=myPaid!==null?(myPaid>=total&&total>0?"入金済":myPaid>0?"一部入金":(p.invoice_date?"請求済":"未請求")):(p.invoice_date?"請求済":"未請求");
-                const stColor=status==="入金済"?"#3B6D11":status==="一部入金"?"#854F0B":status==="請求済"?"#185FA5":"#999";
-                const stBg=status==="入金済"?"#EAF3DE":status==="一部入金"?"#FAEEDA":status==="請求済"?"#E6F1FB":"#F5F5F5";
-                return(
-                  <div key={p.payment_id} onClick={()=>setOpenPaymentModal(p)} style={{display:"flex",alignItems:"center",justifyContent:"space-between",padding:"8px 12px",background:"var(--bg2)",borderRadius:6,cursor:"pointer",border:"0.5px solid rgba(0,0,0,0.05)"}}>
-                    <div style={{display:"flex",alignItems:"center",gap:10,minWidth:0,flex:1}}>
-                      <span style={{fontSize:11,fontWeight:500,padding:"2px 8px",borderRadius:3,background:stBg,color:stColor,whiteSpace:"nowrap"}}>{status}</span>
-                      <span style={{fontSize:12,color:"#666",overflow:"hidden",textOverflow:"ellipsis",whiteSpace:"nowrap"}}>{displayBillTo(p,clients)||"—"}{isBundle&&<span style={{fontSize:10,marginLeft:4,color:"#999"}}>まとめ{p.case_ids.length}件</span>}</span>
-                    </div>
-                    <div style={{display:"flex",gap:14,alignItems:"center",fontSize:12,whiteSpace:"nowrap"}}>
-                      <span style={{color:"#666"}}>請求 <strong>{fmt(total)}</strong></span>
-                      {myPaid!==null&&myPaid>0&&<span style={{color:"#666"}}>入金 <strong>{fmt(myPaid)}</strong></span>}
-                      {remaining!==null&&remaining>0&&myPaid>0&&<span style={{color:"#A32D2D"}}>残 <strong>{fmt(remaining)}</strong></span>}
-                    </div>
-                  </div>
-                );
-              })}
-            </div>
-          </div>
-        );
-      })()}
+      <CasePaySummary c={c} payments={payments} clients={clients} onOpen={setOpenPaymentModal}/>
 
       {/* 書類チェックリスト（手動） */}
       <div className="sec">
-        <div style={{display:"flex",justifyContent:"space-between",alignItems:"center",marginBottom:10}}>
-          <span style={{fontSize:12,fontWeight:500,color:"#666"}}>タスク・書類チェックリスト</span>
-          {docs.length>0&&<span style={{fontSize:11,color:"#999"}}>提出済 {submitted}/{docs.length}</span>}
+        <div className="card-t">
+          <span>タスク・書類チェックリスト</span>
+          {docs.length>0&&<span className="cnt">提出済 {submitted}/{docs.length}</span>}
         </div>
-        {docs.length===0&&<div style={{fontSize:12,color:"#bbb",textAlign:"center",padding:4,marginBottom:6}}>書類を追加してください</div>}
-        {docs.map(doc=>{
-          const s=DOC_STATUS_STYLE[doc.status]||DOC_STATUS_STYLE["未取得"];
-          const isIrr=doc.status==="不要";
-          return(
-            <div key={doc.id} style={{display:"flex",alignItems:"center",gap:8,padding:"6px 8px",borderRadius:6,marginBottom:3,background:s.bg}}>
-              <div onClick={()=>!isIrr&&cycleDoc(doc.id)} style={{width:18,height:18,borderRadius:4,border:`1.5px solid ${s.chkBorder}`,background:s.chkBg,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0,cursor:isIrr?"default":"pointer"}}>
-                {(doc.status==="取得済"||doc.status==="提出済")&&<span style={{color:"#fff",fontSize:10}}>✓</span>}
-              </div>
-              {editingDocId===doc.id?(
-                <input autoFocus value={editDocName} onChange={e=>setEditDocName(e.target.value)} onKeyDown={e=>{if(e.key==="Enter")saveEditDoc(doc.id);if(e.key==="Escape")setEditingDocId(null);}} onBlur={()=>saveEditDoc(doc.id)} style={{flex:1,fontSize:12,padding:"3px 6px",borderRadius:4,border:"0.5px solid #378ADD",background:"var(--bg2)"}}/>
-              ):(
-                <span style={{flex:1,fontSize:12,color:s.textColor,textDecoration:isIrr?"line-through":""}}>{doc.name}</span>
-              )}
-              {editingDocId!==doc.id&&doc.status==="提出済"&&<span style={{fontSize:10,color:"#3B6D11",fontWeight:500}}>提出済</span>}
-              {editingDocId!==doc.id&&doc.status==="取得済"&&<span style={{fontSize:10,color:"#854F0B",fontWeight:500}}>取得済</span>}
-              {editingDocId!==doc.id&&<EditBtn onClick={()=>startEditDoc(doc)} title="書類名を編集"/>}
-              {editingDocId!==doc.id&&<button onClick={()=>removeDoc(doc.id)} style={{fontSize:10,padding:"1px 5px",borderRadius:3,border:"0.5px solid #ddd",background:"transparent",cursor:"pointer",color:"#ccc",flexShrink:0}}>×</button>}
-            </div>
-          );
-        })}
-        <div style={{marginTop:6,display:"flex",gap:6}}>
-          <input value={newDocName} onChange={e=>setNewDocName(e.target.value)} placeholder="書類名を入力…" style={{flex:1,fontSize:12,padding:"5px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}} onKeyDown={e=>e.key==="Enter"&&addDoc()}/>
-          <button onClick={addDoc} style={{fontSize:11,padding:"5px 10px",cursor:"pointer",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",color:"#444"}}>+ 追加</button>
+        {docs.length===0&&<div style={{fontSize:"var(--fs-sm)",color:"var(--text3)",textAlign:"center",padding:"var(--sp-xs)",marginBottom:"var(--sp-sm)"}}>書類を追加してください</div>}
+        {docs.map(doc=>(
+          <DocCheckRow key={doc.id} doc={doc}
+            editing={editingDocId===doc.id} editName={editDocName} setEditName={setEditDocName}
+            onCycle={()=>cycleDoc(doc.id)} onStartEdit={()=>startEditDoc(doc)}
+            onSaveEdit={()=>saveEditDoc(doc.id)} onCancelEdit={()=>setEditingDocId(null)}>
+            <button className="b ico" onClick={()=>removeDoc(doc.id)} title="削除" style={{flexShrink:0}}>×</button>
+          </DocCheckRow>
+        ))}
+        <div style={{marginTop:"var(--sp-md)",display:"flex",gap:"var(--sp-sm)"}}>
+          <input className="in" value={newDocName} onChange={e=>setNewDocName(e.target.value)} placeholder="書類名を入力…" style={{flex:1,minWidth:0}} onKeyDown={e=>e.key==="Enter"&&addDoc()}/>
+          <button className="b" onClick={addDoc}>+ 追加</button>
         </div>
       </div>
       {/* 関係者・やり取り（共通） */}
@@ -7454,40 +7515,13 @@ function GeneralCaseDetail({c,onUpdate,onDelete,clients,payments,onNavigateToCli
       <CommLogSection logs={c.comm_log||[]} contacts={c.contacts||[]} onChange={v=>updateField("comm_log",v)}/>
       {/* 備考 */}
       <div className="sec">
-        <div style={{fontSize:12,fontWeight:500,color:"#666",marginBottom:8}}>備考</div>
-        <textarea value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={3} placeholder="メモを入力…" style={{width:"100%",fontSize:12,padding:"6px 8px",borderRadius:5,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)",resize:"vertical"}}/>
+        <div className="card-t">備考</div>
+        <textarea className="in" value={c.notes||""} onChange={e=>updateField("notes",e.target.value)} rows={3} placeholder="メモを入力…" style={{resize:"vertical"}}/>
       </div>
       {/* クライアント情報モーダル */}
       {showClientModal&&linkedClient&&<ClientInfoModal client={linkedClient} onClose={()=>setShowClientModal(false)} onOpenLedger={onNavigateToClient?()=>{setShowClientModal(false);onNavigateToClient(linkedClient.client_id);}:undefined}/>}
-      {openPaymentModal&&(()=>{
-        const p=openPaymentModal;
-        const total=calcGrandTotal(p.items,p.expenses,p.tax_mode||"tax_incl");
-        const paid=(p.payments_history||[]).reduce((s,h)=>s+h.amount,0);
-        const remaining=total-paid;
-        return(
-          <div onClick={()=>setOpenPaymentModal(null)} style={{position:"fixed",top:0,left:0,right:0,bottom:0,background:"rgba(0,0,0,0.35)",display:"flex",alignItems:"center",justifyContent:"center",zIndex:9000}}>
-            <div onClick={e=>e.stopPropagation()} style={{background:"var(--bg)",borderRadius:12,padding:24,maxWidth:480,width:"90%",position:"relative"}}>
-              <button onClick={()=>setOpenPaymentModal(null)} style={{position:"absolute",top:12,right:14,fontSize:16,background:"transparent",border:"none",cursor:"pointer",color:"#999"}}>✕</button>
-              <div style={{fontSize:16,fontWeight:600,marginBottom:4}}>{displayBillTo(p,clients)||"—"}</div>
-              <div style={{fontSize:13,color:"#666",marginBottom:12}}>{c.applicant||c.case_title||""}</div>
-              <div style={{display:"grid",gridTemplateColumns:"1fr 1fr",gap:"8px 16px",fontSize:13,color:"#333"}}>
-                <div><span style={{color:"#999",fontSize:11}}>請求額</span><br/>{fmt(total)}</div>
-                <div><span style={{color:"#999",fontSize:11}}>入金済</span><br/>{fmt(paid)}</div>
-                <div><span style={{color:"#999",fontSize:11}}>残額</span><br/><span style={{color:"#A32D2D",fontWeight:500}}>{fmt(remaining)}</span></div>
-                <div><span style={{color:"#999",fontSize:11}}>支払期限</span><br/>{p.due_date||"未設定"}</div>
-                <div><span style={{color:"#999",fontSize:11}}>請求書番号</span><br/>{p.invoice_number||"—"}</div>
-                <div><span style={{color:"#999",fontSize:11}}>請求日</span><br/>{p.invoice_date||"—"}</div>
-              </div>
-              {onNavigateToPayment&&<div style={{textAlign:"right",marginTop:16}}>
-                <button onClick={()=>{setOpenPaymentModal(null);onNavigateToPayment(p.payment_id);}}
-                  style={{fontSize:12,padding:"7px 18px",borderRadius:6,border:"none",background:"#378ADD",color:"#fff",cursor:"pointer",fontWeight:500,display:"inline-flex",alignItems:"center",gap:6}}>
-                  報酬管理で開く →
-                </button>
-              </div>}
-            </div>
-          </div>
-        );
-      })()}
+      {openPaymentModal&&<CasePayPopup p={openPaymentModal} clients={clients} subtitle={c.applicant||c.case_title||""}
+        onClose={()=>setOpenPaymentModal(null)} onNavigateToPayment={onNavigateToPayment}/>}
     </div>
   );
 }
@@ -7559,60 +7593,56 @@ function CaseManagement({data,setData,navigateCaseId,clearNavigate,onNavigateToC
   const isGeneral=sel?.case_type==="general"||(!sel?.template_id&&sel?.category!=="国際"&&sel?.case_id?.startsWith("G"));
 
   return(
-    <div style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"var(--bg)"}}>
-      <div style={{width:isMobile?undefined:252,flex:isMobile?"1":undefined,display:isMobile&&showDetail?"none":"flex",flexDirection:"column",background:"var(--bg)",borderRight:isMobile?"none":"0.5px solid rgba(0,0,0,0.1)"}}>
-        <div style={{padding:"12px 12px 8px",borderBottom:"0.5px solid rgba(0,0,0,0.08)",flex:"0 0 auto",background:"var(--bg)"}}>
+    <div className="ds" style={{position:isMobile?"relative":"fixed",top:isMobile?undefined:"var(--header-h)",left:isMobile?undefined:0,right:isMobile?undefined:0,bottom:isMobile?undefined:0,height:isMobile?"calc(100vh - var(--header-h))":undefined,display:"flex",background:"var(--bg)"}}>
+      <div style={{width:isMobile?undefined:252,flex:isMobile?"1":undefined,display:isMobile&&showDetail?"none":"flex",flexDirection:"column",background:"var(--bg)",borderRight:isMobile?"none":"var(--line) solid var(--border)"}}>
+        <div style={{padding:"var(--sp-lg) var(--sp-lg) 0",flex:"0 0 auto",background:"var(--bg)"}}>
           {/* タブに名前が出るPCでは見出しを出さない。スマホはタブがアイコンだけなので残す */}
-          {isMobile&&<div style={{fontSize:14,fontWeight:500,marginBottom:8}}>案件管理</div>}
-          <div style={{display:"flex",gap:6,alignItems:"center",marginBottom:8}}>
+          {isMobile&&<div style={{fontSize:"var(--fs-md)",fontWeight:"var(--fw-bold)",marginBottom:"var(--sp-md)"}}>案件管理</div>}
+          <div style={{display:"flex",gap:"var(--sp-sm)",alignItems:"stretch",marginBottom:"var(--sp-xs)"}}>
             <div style={{flex:1,minWidth:0,position:"relative"}}>
-              <input type="text" placeholder="案件を検索…" value={search} onChange={e=>setSearch(e.target.value)} style={{width:"100%",fontSize:12,padding:"5px 8px",paddingRight:search?22:8,borderRadius:6,border:"0.5px solid rgba(0,0,0,0.15)",background:"var(--bg2)"}}/>
-              {search&&<span onClick={()=>{setSearch("");setFilterStatus("全て");}} style={{position:"absolute",right:6,top:"50%",transform:"translateY(-50%)",fontSize:13,color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
+              <input className="in" type="text" placeholder="案件を検索…" value={search} onChange={e=>setSearch(e.target.value)} style={{paddingRight:search?"var(--sp-2xl)":undefined}}/>
+              {search&&<span onClick={()=>{setSearch("");setFilterStatus("全て");}} style={{position:"absolute",right:"var(--sp-md)",top:"50%",transform:"translateY(-50%)",fontSize:"var(--fs-base)",color:"var(--text3)",cursor:"pointer",lineHeight:1}}>×</span>}
             </div>
-            <button data-tour="case-add" className="lic-edit-gate" onClick={()=>setShowNew(true)} style={{width:26,height:26,cursor:"pointer",borderRadius:6,background:"var(--bg2)",border:"0.5px solid rgba(0,0,0,0.2)",fontSize:16,display:"flex",alignItems:"center",justifyContent:"center",flexShrink:0}} title="案件を新規追加">+</button>
+            <button data-tour="case-add" className="b pri lic-edit-gate" onClick={()=>setShowNew(true)} style={{flexShrink:0}} title="案件を新規追加">＋</button>
           </div>
           {/* サブタブ */}
-          <div style={{display:"flex",gap:0,borderRadius:6,overflow:"hidden",border:"0.5px solid rgba(0,0,0,0.15)"}}>
+          <div className="tab-u">
             {[["immigration","🛂 入管"],["general","📄 一般"]].map(([id,label])=>(
-              <button key={id} onClick={()=>{setSubTab(id);setSelected(null);setSearch("");setFilterStatus("全て");}} style={{flex:1,fontSize:11,padding:"5px 0",cursor:"pointer",border:"none",fontWeight:subTab===id?600:400,background:subTab===id?"#1a1a1a":"var(--bg2)",color:subTab===id?"#fff":"#888",transition:"all 0.15s"}}>{label}</button>
+              <button key={id} className={subTab===id?"on":""} onClick={()=>{setSubTab(id);setSelected(null);setSearch("");setFilterStatus("全て");}} style={{flex:1}}>{label}</button>
             ))}
           </div>
         </div>
-        <div style={{display:"flex",gap:4,padding:"6px 12px 5px",flexWrap:"wrap"}}>
-          {activeStatuses.map(s=><button key={s} onClick={()=>setFilterStatus(s)} style={{fontSize:10,padding:"2px 7px",borderRadius:10,border:"0.5px solid",cursor:"pointer",borderColor:filterStatus===s?"#378ADD":"rgba(0,0,0,0.12)",background:filterStatus===s?"#E6F1FB":"transparent",color:filterStatus===s?"#185FA5":"#666",fontWeight:filterStatus===s?500:400}}>{s}</button>)}
+        <div style={{display:"flex",gap:"var(--sp-xs)",padding:"var(--sp-md) var(--sp-lg)",flexWrap:"wrap"}}>
+          {activeStatuses.map(s=><button key={s} className={"chipf"+(filterStatus===s?" on":"")} onClick={()=>setFilterStatus(s)}>{s}</button>)}
         </div>
-        <div style={{flex:1,overflowY:"auto"}}>
-          {filtered.length===0&&<div style={{padding:20,textAlign:"center",color:"#bbb",fontSize:12}}>{subTab==="general"?"一般案件はまだありません":"該当する案件はありません"}</div>}
+        <div style={{flex:1,overflowY:"auto",borderTop:"var(--line) solid var(--border-subtle)"}}>
+          {filtered.length===0&&<div style={{padding:"var(--sp-2xl) var(--sp-lg)",textAlign:"center",color:"var(--text3)",fontSize:"var(--fs-sm)"}}>{subTab==="general"?"一般案件はまだありません":"該当する案件はありません"}</div>}
           {filtered.map(c=>{
             const isSel=sel?.case_id===c.case_id;
             const submitted=c.docs?c.docs.filter(d=>d.status==="提出済").length:0;
             const total=c.docs?c.docs.length:0;
-            const catColor=JOURNAL_CAT_COLOR[c.category]||{bg:"#F1EFE8",color:"#5F5E5A"};
             return(
-              <div key={c.case_id} onClick={()=>{setSelected(c);if(isMobile)setShowDetail(true);}} style={{padding:"9px 12px",cursor:"pointer",borderBottom:"0.5px solid rgba(0,0,0,0.06)",background:isSel?"#E6F1FB":"transparent",borderLeft:isSel?"3px solid #378ADD":"3px solid transparent"}}>
-                <div style={{display:"flex",justifyContent:"space-between",alignItems:"flex-start"}}>
-                  <div style={{fontSize:12,fontWeight:500,marginBottom:2,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis",flex:1,display:"flex",alignItems:"center",gap:4}}>
-                    <span style={{overflow:"hidden",textOverflow:"ellipsis"}}>{subTab==="immigration"?(c.applicant||c.case_title):(()=>{const name=c.applicant||c.requester||(c.client_id?((data.clients||[]).find(x=>x.client_id===c.client_id)||{}).name_roman:"");return name||c.case_title;})()}</span>
-                    {(c.drive_path||c.drive_url)&&<span onClick={e=>{e.stopPropagation();if(c.drive_path){navigator.clipboard.writeText(c.drive_path);const b=document.getElementById("toast");if(b){b.textContent="📋 パスをコピーしました";b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800);}}else if(c.drive_url){window.open(c.drive_url,"_blank");}}} style={{flexShrink:0,fontSize:11,opacity:0.5,cursor:"pointer"}} title={c.drive_path?"パスをコピー":"Googleドライブを開く"}>📂</span>}
-                  </div>
+              <div key={c.case_id} onClick={()=>{setSelected(c);if(isMobile)setShowDetail(true);}} style={{padding:"var(--sp-md) var(--sp-lg)",cursor:"pointer",borderBottom:"var(--line) solid var(--border-subtle)",background:isSel?"var(--accent-bg)":"transparent",borderLeft:isSel?"2px solid var(--accent)":"2px solid transparent"}}>
+                <div style={{fontWeight:"var(--fw-medium)",marginBottom:"var(--sp-2xs)",whiteSpace:"nowrap",overflow:"hidden",display:"flex",alignItems:"center",gap:"var(--sp-xs)"}}>
+                  <span style={{overflow:"hidden",textOverflow:"ellipsis"}}>{subTab==="immigration"?(c.applicant||c.case_title):(()=>{const name=c.applicant||c.requester||(c.client_id?((data.clients||[]).find(x=>x.client_id===c.client_id)||{}).name_roman:"");return name||c.case_title;})()}</span>
+                  {(c.drive_path||c.drive_url)&&<span onClick={e=>{e.stopPropagation();if(c.drive_path){navigator.clipboard.writeText(c.drive_path);const b=document.getElementById("toast");if(b){b.textContent="📋 パスをコピーしました";b.style.opacity=1;setTimeout(()=>b.style.opacity=0,1800);}}else if(c.drive_url){window.open(c.drive_url,"_blank");}}} style={{flexShrink:0,fontSize:"var(--fs-xs)",opacity:0.5,cursor:"pointer"}} title={c.drive_path?"パスをコピー":"Googleドライブを開く"}>📂</span>}
                 </div>
-                {subTab==="immigration"&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:3,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{c.case_title}</div>}
-                {subTab==="general"&&<div style={{fontSize:11,color:"var(--text3)",marginBottom:3,whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{c.case_title}</div>}
-                <div style={{display:"flex",gap:5,alignItems:"center"}}>
-                  {subTab==="general"&&<span style={{fontSize:10,padding:"1px 5px",borderRadius:3,background:catColor.bg,color:catColor.color}}>{c.category}</span>}
-                  {subTab==="immigration"&&c.applied_date&&<span style={{fontSize:10,color:"#854F0B",padding:"1px 5px",borderRadius:3,background:"#FAEEDA"}}>{c.applied_date.replace(/-/g,".")}申請済</span>}
-                  <StatusBadge status={c.status} colorMap={CASE_STATUS_COLORS}/>
-                  {total>0&&<span style={{fontSize:10,color:"#999"}}>書類 {submitted}/{total}</span>}
+                <div style={{fontSize:"var(--fs-xs)",color:"var(--text3)",marginBottom:"var(--sp-xs)",whiteSpace:"nowrap",overflow:"hidden",textOverflow:"ellipsis"}}>{c.case_title}</div>
+                <div style={{display:"flex",gap:"var(--sp-xs)",alignItems:"center",flexWrap:"wrap"}}>
+                  {subTab==="general"&&<Bd tone={bdTone(JOURNAL_CAT_COLOR[c.category])}>{c.category}</Bd>}
+                  {subTab==="immigration"&&c.applied_date&&<Bd tone="yel">{c.applied_date.replace(/-/g,".")}申請済</Bd>}
+                  <StatusBd status={c.status} colorMap={CASE_STATUS_COLORS}/>
+                  {total>0&&<span style={{fontSize:"var(--fs-xs)",color:"var(--text3)"}}>書類 {submitted}/{total}</span>}
                 </div>
               </div>
             );
           })}
         </div>
-        <div style={{padding:"6px 12px",borderTop:"0.5px solid rgba(0,0,0,0.08)",color:"#bbb",fontSize:11}}>{filtered.length} / {currentCases.length} 件</div>
+        <div style={{padding:"var(--sp-sm) var(--sp-lg)",borderTop:"var(--line) solid var(--border)",color:"var(--text3)",fontSize:"var(--fs-xs)"}}>{filtered.length} / {currentCases.length} 件</div>
       </div>
-      <div style={{flex:1,display:isMobile&&!showDetail?"none":"flex",flexDirection:"column",overflow:"hidden"}}>
-        {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:4,padding:"8px 14px",border:"none",background:"var(--bg)",borderBottom:"0.5px solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:13,fontWeight:500,width:"100%"}}>← 一覧に戻る</button>}
-        {!sel?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"#bbb"}}>案件を選択してください</div>
+      <div style={{flex:1,minWidth:0,display:isMobile&&!showDetail?"none":"flex",flexDirection:"column",overflow:"hidden"}}>
+        {isMobile&&showDetail&&<button onClick={()=>setShowDetail(false)} style={{display:"flex",alignItems:"center",gap:"var(--sp-xs)",padding:"var(--sp-md) var(--sp-lg)",border:"none",background:"var(--bg)",borderBottom:"var(--line) solid var(--border)",cursor:"pointer",color:"var(--accent-text)",fontSize:"var(--fs-base)",fontWeight:"var(--fw-medium)",width:"100%"}}>← 一覧に戻る</button>}
+        {!sel?<div style={{flex:1,display:"flex",alignItems:"center",justifyContent:"center",color:"var(--text3)"}}>案件を選択してください</div>
           :isGeneral?<GeneralCaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} payments={payments||[]} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment}/>
           :<CaseDetail c={sel} onUpdate={updated=>{setCases(prev=>prev.map(c=>c.case_id===updated.case_id?updated:c));setSelected(updated);}} onDelete={()=>{if(confirm(`「${sel.case_title}」を削除しますか？\n\n⚠️ 事件簿からも完全に消えます。\n記録を残したい場合は「キャンセル」を押して\nステータスを「キャンセル」に変更してください。`)){setCases(prev=>prev.filter(x=>x.case_id!==sel.case_id));setSelected(null);}}} clients={clients} allCases={cases} payments={payments||[]} templates={data.templates||DEFAULT_TEMPLATES} companies={data.companies} onUpdateClient={onUpdateClient} onNavigateToClient={onNavigateToClient} onNavigateToPayment={onNavigateToPayment} onSaveAsTemplate={onSaveAsTemplate}/>}
       </div>
